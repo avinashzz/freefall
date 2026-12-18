@@ -90,3 +90,21 @@ def test_code_fences_and_flush():
     out = parse_all(text)
     assert [c.verb for c in out] == ["click", "press", "done"]
     assert [c.index for c in out] == [0, 1, 2]
+
+
+def test_a_command_glued_after_a_quoted_target_is_rejected():
+    """`open "Google Chrome"wait 1000` used to parse as one open with the
+    quotes and the wait inside the app name (#865). One command per line."""
+    for line in (
+        'open "Google Chrome"wait 1000',
+        'open "Google Chrome" click 1 2',
+        'open "a" "b"',
+        'say "hello"; done "ok"',
+    ):
+        p = parse_line(line)
+        assert isinstance(p, Rejected) and "one command per line" in p.reason, line
+    # A statement terminator, an apostrophe or an injected quote is not glue:
+    # those lines keep parsing exactly as before (#865's parity fixture).
+    assert isinstance(parse_line('done "ok";'), Command)
+    assert cmd("say 'it's fine'").args == {"text": "it's fine"}
+    assert cmd('point "a"').args == {"text": "a"}
