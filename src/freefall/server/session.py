@@ -24,7 +24,7 @@ from ..audio.stt import AudioTooLong, MissingSTTKey, SpeechOff, make_stt, voice_
 from ..audio.utterance import clean_transcript, heard_speech, is_stop
 from ..brain import BrainConfig
 from ..brain.loop import REFUSED_STUCK
-from ..brain.prompt import BACKGROUND_HINT
+from ..brain.prompt import background_hint
 from ..commands import PIXELS
 from ..config import split_spec
 from ..platforms import PLATFORMS, resolve_platform  # `platform` in session.create (platforms.py)
@@ -1039,8 +1039,10 @@ class Session:
                 draw_visible="draw.visible" in self.capabilities and not self.local,
             ),
         )
-        if planning and not self.local and self.mode == "background" and resolve_platform(self.platform) == "macos":
-            b.hints.append(BACKGROUND_HINT)
+        if planning and not self.local and self.mode == "background":
+            hint = background_hint(self.platform)
+            if hint:
+                b.hints.append(hint)
         if planning and self.draw_notes:
             b.hints.extend(self.draw_notes)
             self.draw_notes = []

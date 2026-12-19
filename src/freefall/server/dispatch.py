@@ -3,6 +3,7 @@
 import base64
 import math
 import os
+import re
 import uuid
 from contextlib import suppress
 from io import BytesIO
@@ -413,11 +414,24 @@ def _cmd_serial(cmd_id) -> int:
     return 0
 
 
-def recoverable(error, mode):
+def _open_app_path(line: str) -> bool:
+    """True when the refused `open` named a path to an app bundle: paths
+    deliberately open folders only, so the generic 'no app or folder has
+    that name' hint would send the planner retrying paths forever
+    (public #2051)."""
+    m = re.match(r'\s*open\s+(?:"([^"]+)"|([^\s]+))', line or "")
+    target = (m.group(1) or m.group(2)) if m else ""
+    return target.lower().endswith(".app")
+
+
+def recoverable(error, mode, line: str = ""):
     """The planner hint for a client refusal it may recover from, else None."""
     if not isinstance(error, str) or mode not in ("background", "dry-run"):
         return None
-    return RECOVERY_HINTS.get(error.split(":")[0].strip())
+    key = error.split(":")[0].strip()
+    if key == "open_not_found" and _open_app_path(line):
+        return 'a path opens only a folder; to open an app, write its name: open "TextEdit"'
+    return RECOVERY_HINTS.get(key)
 
 
 def client_to_session(at, frame):
@@ -582,7 +596,7 @@ class SessionBrain(Brain):
             if error == "stale_target":
                 if not await s.ring.wait_for(lambda f: f.seq > frame.seq, 5):
                     self.killswitch.trigger("no fresh frame")
-            elif (hint := recoverable(error, s.mode)) and self._recoveries < MAX_RECOVERIES:
+            elif (hint := recoverable(error, s.mode, line=cmd.raw)) and self._recoveries < MAX_RECOVERIES:
                 # The client refused the line and posted nothing: tell the
                 # planner why and let it try another way on the next turn.
                 self._recoveries += 1
