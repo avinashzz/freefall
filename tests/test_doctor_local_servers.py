@@ -74,3 +74,51 @@ def test_local_servers_sends_bearer_auth_when_ollama_api_key_is_set(monkeypatch)
     assert seen_headers[11434] == f"Bearer {token}"
     assert seen_headers[1234] is None and seen_headers[8000] is None
     assert status_with_key["ollama"] == f"reachable at {cfg.base_url('ollama')} (1 models)"
+
+
+def test_probe_maps_localhost_to_ipv4_and_reads_big_lists(monkeypatch):
+    """`localhost` probes go to 127.0.0.1 (Windows ::1 delay) and the read
+    budget is larger than the old flat 0.5 s (#1838)."""
+    import asyncio
+
+    from freefall import cli
+    from freefall.config import Config
+
+    seen = []
+
+    class Resp:
+        status_code = 200
+
+        @property
+        def text(self):
+            return '{"data": [{"id": "m"}]}'
+
+        def json(self):
+            return {"data": [{"id": "m"}]}
+
+    class FakeClient:
+        def __init__(self, *a, **kw):
+            seen.append(kw.get("timeout"))
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *exc):
+            return False
+
+        async def get(self, url, headers=None):
+            seen.append(url)
+            return Resp()
+
+    monkeypatch.setattr(cli, "_is_loopback", lambda h: True)
+    import freefall.cli as c
+
+    real_httpx = __import__("httpx")
+    monkeypatch.setattr(real_httpx, "AsyncClient", FakeClient)
+    cfg = Config(provider="ollama:m")
+    monkeypatch.setattr(cfg, "base_url", lambda v: "http://localhost:11434/v1")
+    out = asyncio.run(cli._local_servers(cfg))
+    assert out and out[0][1].startswith("reachable"), out
+    assert any("127.0.0.1:11434" in u for u in seen if isinstance(u, str)), seen
+    timeouts = [t for t in seen if not isinstance(t, str)]
+    assert timeouts and getattr(timeouts[0], "read", None) == 5.0, timeouts

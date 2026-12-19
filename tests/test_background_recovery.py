@@ -446,3 +446,36 @@ def test_an_opened_apps_name_never_changes_the_shared_app_or_the_excluded_apps(m
     opened = [r for r in results if r.command.verb == "open"]
     assert len(opened) == 1 and opened[0].error is None
     assert opened[0].opened_app == ("Other" if mode == "drive" else None)
+
+
+def test_open_with_an_app_path_gets_a_path_specific_hint():
+    """`open \"/System/Applications/TextEdit.app\"` is refused as
+    open_not_found like any other path, but the generic 'no app or folder
+    has that name' hint sent the planner retrying paths forever
+    (public #2051)."""
+    generic = recoverable("open_not_found", "background", line='open "Missing"')
+    assert generic and "exact app name" in generic
+    path = recoverable("open_not_found", "background", line='open "/System/Applications/TextEdit.app"')
+    assert path and "folder" in path and "name" in path
+    assert path != generic
+    # A folder path keeps the generic hint: it really may not exist.
+    assert recoverable("open_not_found", "background", line='open "/No/Such/Folder"') == generic
+
+
+def test_the_linux_background_hint_only_promises_element_commands():
+    """On Linux the client refuses every pointer and key line in Background
+    mode (BACKGROUND_REFUSAL), but the hint told the planner to click
+    before typing - steering it into the refusal (public #2113)."""
+    from freefall.brain.prompt import background_hint
+
+    linux = background_hint("linux")
+    assert "type #N" in linux and "press #N" in linux
+    assert "click inside a window" not in linux
+    assert "no clicks" in linux or "coordinates" in linux
+    # macOS keeps the existing wording the tests already pin; Windows gets
+    # no hint of its own today (unchanged); None resolves to this host.
+    assert background_hint("macos") == BACKGROUND_HINT
+    assert background_hint("windows") is None
+    from freefall.platforms import local_platform
+
+    assert background_hint(None) == background_hint(local_platform())

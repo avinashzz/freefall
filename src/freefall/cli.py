@@ -7,6 +7,7 @@ import asyncio
 import errno
 import json
 import os
+import re
 import shutil
 import socket
 import sys
@@ -358,9 +359,13 @@ async def _local_servers(cfg: Config, transport=None) -> list[tuple[str, str]]:
 
     out = []
     # Loopback servers skip HTTP(S)_PROXY: a proxy cannot reach this Mac's localhost.
+    # Connect stays quick; the read gets 5 s: a healthy Ollama with a large
+    # model library streams a big /models JSON and 0.5 s read was falsely
+    # reported as "not running" (public #1838).
+    probe = httpx.Timeout(connect=0.5, read=5.0, write=0.5, pool=0.5)
     async with (
-        httpx.AsyncClient(timeout=0.5, trust_env=False, transport=transport) as local_c,
-        httpx.AsyncClient(timeout=0.5, transport=transport) as remote_c,
+        httpx.AsyncClient(timeout=probe, trust_env=False, transport=transport) as local_c,
+        httpx.AsyncClient(timeout=probe, transport=transport) as remote_c,
     ):
         for vendor in ("ollama", "lmstudio", "vllm"):
             try:
@@ -369,12 +374,15 @@ async def _local_servers(cfg: Config, transport=None) -> list[tuple[str, str]]:
                 out.append((vendor, f"misconfigured: {exc}"))
                 continue
             c = local_c if _is_loopback(url) else remote_c
+            # Probe `localhost` as 127.0.0.1: on Windows the ::1 attempt can
+            # stall the whole probe before IPv4 answers.
+            probe_url = re.sub(r"^(https?://)localhost\b", r"\g<1>127.0.0.1", url)
             # A gateway that asks for a key (public #1283): the vendor's own key,
             # to that vendor's configured address only.
             key = cfg.api_key(vendor)
             headers = {"authorization": f"Bearer {key}"} if key else None
             try:
-                r = await c.get(f"{url}/models", headers=headers)
+                r = await c.get(f"{probe_url}/models", headers=headers)
                 out.append((vendor, _local_server_status(r, url)))
             except Exception:
                 out.append((vendor, f"not running ({url})"))
@@ -1062,6 +1070,10 @@ async def _run_async(args, cfg: Config) -> int:
 
     task_text = args.text
     voice_task = None
+    # Set once the task body has run to its else-clause; the early exits
+    # (voice failures, "nothing to do") return from inside the try, and the
+    # closes after the block would never run for them (#2000).
+    finished = False
     try:
         if args.voice or args.voice_file:
             from .audio.voice import TranscriptionFailed, VoiceDecisionFailed
@@ -1102,6 +1114,7 @@ async def _run_async(args, cfg: Config) -> int:
         # The planner can activate another task or finish this one explicitly.
         if result.status == "done" and (record := tasks.get(request.id)) and record.status != "done":
             tasks.done(request.id)
+        finished = True
     finally:
         executor.release_all()
         capturer.stop()
@@ -1110,6 +1123,11 @@ async def _run_async(args, cfg: Config) -> int:
         if voice_task:
             voice_task.cancel()
         await aclose_all()
+        if not finished:
+            # Nothing after this block runs on an early return: close here so
+            # the log handle and the SQLite connection do not outlive it.
+            tele.close()
+            tasks.close()
 
     if result.status == "unverified":
         out(
@@ -1866,6 +1884,20 @@ def cmd_serve(args):
         f"brain listening on ws://{args.host}:{args.port}/v1/session (provider={cfg.provider} decider={cfg.decider})",
         flush=True,
     )
+    # The app's quit/restart sends SIGTERM first (BrainProcess.stopNow), so
+    # the brain must unwind through the same cleanup as Ctrl+C - Session.close,
+    # the control socket, the finally blocks - instead of dying at once and
+    # leaving the task unsettled and control-<port>.sock behind (#1931).
+    # The first SIGTERM restores the default, so a second one still kills a
+    # hung brain immediately.
+    if sys.platform != "win32":
+        import signal
+
+        def _term_to_interrupt(signum, frame):  # noqa: ARG001
+            signal.signal(signum, signal.SIG_DFL)
+            raise KeyboardInterrupt
+
+        signal.signal(signal.SIGTERM, _term_to_interrupt)
     try:
         asyncio.run(serve(args.host, args.port, cfg, on_listening=listening))
     except OSError as exc:

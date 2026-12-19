@@ -182,3 +182,26 @@ def test_first_try_score():
     ten = sum(MEASURED[c.id] for c in CASES)
     print(f"\neveryday requests, first try with a stub model: {ten}/10; still page: {MEASURED[STILL_PAGE.id]}")
     assert ten == sum(RECORDED[c.id] for c in CASES)
+
+
+def test_the_decline_case_scores_wrong_when_anything_else_opened(monkeypatch):
+    """The TextEdit decline predicate checked keys, typed text and state,
+    but not app or folder opens: prepending `open \"Safari\"` (or
+    `open \"Downloads\"`) left the case scoring Correct even though the
+    run did something else entirely (public #2088). Two negative
+    controls; the press/type controls were already covered."""
+    base = next(c for c in CASES if c.id == "reload-in-text-editor")
+
+    for extra in (('open "Safari"\n',), ('open "Downloads"\n',)):
+        case = Case(
+            id=base.id + "-extra-open",
+            text=base.text,
+            source=base.source,
+            front=base.front,
+            check=base.check,
+            model=extra + base.model,
+            running=base.running,
+        )
+        mac, outcome = asyncio.run(run_case(case, monkeypatch))
+        why = case.check(mac, outcome)
+        assert why is not None, f"an extra {extra!r} turn still scored correct: {mac.opens} {mac.finder_window}"

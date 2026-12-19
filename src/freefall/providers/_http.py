@@ -208,4 +208,13 @@ async def post_json(
             status=resp.status_code,
             retry_after=parse_retry_after(resp.headers.get("retry-after")),
         )
-    return resp.json()
+    try:
+        return resp.json()
+    except ValueError:
+        # A captive portal or a misconfigured base URL answers 200 with
+        # HTML: callers handle provider failures through ProviderError, so
+        # the decode error must not escape as JSONDecodeError (public #2073).
+        raise ProviderError(
+            f"HTTP {resp.status_code} from {httpx.URL(url).host}: response is not JSON",
+            status=resp.status_code,
+        ) from None

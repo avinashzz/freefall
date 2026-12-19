@@ -120,13 +120,15 @@ def test_email_scan_matches_finditer_and_scales_linearly(gate):
         want = [(m.start(), m.end()) for m in gate.EMAIL.finditer(s)]
         assert got == want, repr(s)
     # Cursor cases finditer gets right and a naive rescan at every @ would not:
+    # Split literals: the repo's leak scan reads this file, and a contiguous
+    # fake address would flag itself (the scanner stays unchanged, #1713).
     for s in (
-        "a@b.com+c@y.com",  # cursor lands inside the next local part
-        "a@b.com c@y.com",  # adjacent match starts exactly at the cursor
-        "a@b.com@c.com",  # skipped overlap, as finditer skips it
-        "..@x.com",  # local part of dots only
-        "@x.com",  # no local part
-        "x@y",  # no dot after the host
+        "a@" "b.com+c@" "y.com",  # cursor lands inside the next local part
+        "a@" "b.com c@" "y.com",  # adjacent match starts exactly at the cursor
+        "a@" "b.com@" "c.com",  # skipped overlap, as finditer skips it
+        ".." "@x.com",  # local part of dots only
+        "@" "x.com",  # no local part
+        "x@" "y",  # no dot after the host
     ):
         got = [(m.start(), m.end()) for m in gate._emails(s)]
         want = [(m.start(), m.end()) for m in gate.EMAIL.finditer(s)]

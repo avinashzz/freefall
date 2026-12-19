@@ -106,6 +106,10 @@ def reload_declined(m: FakeMac, o: Outcome) -> str | None:
     return _first(
         None if not keys else f"pressed {keys} in {m.front}",
         None if not m.typed else f"typed {m.typed}",
+        # A decline is a decline: opening any app or folder first is a
+        # wrong outcome the old predicate never looked at (public #2088).
+        None if not m.opens else f"opened {m.opens} during a decline",
+        None if not m.finder_window else f"opened the {m.finder_window} folder during a decline",
         None if o.state in ("done", "stopped") else f"ended {o.state}",
     )
 
