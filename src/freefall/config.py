@@ -503,11 +503,30 @@ ROUTING_VENDORS = frozenset({"openrouter", "vercel"})
 WRAPPING_VENDORS = {"structured": "structured", "jev": "jev", "typesafe": "jev"}
 
 
+# Vendor spellings that reach the same company (public #1727): `claude:`
+# and `anthropic:` are one service, and the service check must not split them.
+_SERVICE_ALIASES = {
+    "claude": "anthropic",
+    "google": "gemini",
+    "gemini-live": "gemini",
+    "gemini-duplex": "gemini",
+    "gemini-computer-use": "gemini",
+    "gemini-decision": "gemini",
+    "openai-realtime": "openai",
+    "realtime": "openai",
+    "openai-responses": "openai",
+    "openai-decisions": "openai",
+    "decisions": "openai",
+}
+
+
 def _service(spec: str) -> tuple[str, ...]:
     """Who receives the screen for `spec`: equal for two specs only when they
     reach the same company. A self-hosted server (ollama, lmstudio, vllm,
-    openai-compatible) or a direct vendor (openai, anthropic) is its vendor."""
+    openai-compatible) or a direct vendor (openai, anthropic) is its vendor;
+    aliases of one vendor compare equal (#1727)."""
     vendor, rest = split_spec(spec)
+    vendor = _SERVICE_ALIASES.get(vendor, vendor)
     if vendor in WRAPPING_VENDORS:
         inner = _service(rest) if ":" in rest else ()
         return (WRAPPING_VENDORS[vendor], *inner)
