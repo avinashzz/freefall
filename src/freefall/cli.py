@@ -1070,6 +1070,10 @@ async def _run_async(args, cfg: Config) -> int:
 
     task_text = args.text
     voice_task = None
+    # Set once the task body has run to its else-clause; the early exits
+    # (voice failures, "nothing to do") return from inside the try, and the
+    # closes after the block would never run for them (#2000).
+    finished = False
     try:
         if args.voice or args.voice_file:
             from .audio.voice import TranscriptionFailed, VoiceDecisionFailed
@@ -1110,6 +1114,7 @@ async def _run_async(args, cfg: Config) -> int:
         # The planner can activate another task or finish this one explicitly.
         if result.status == "done" and (record := tasks.get(request.id)) and record.status != "done":
             tasks.done(request.id)
+        finished = True
     finally:
         executor.release_all()
         capturer.stop()
@@ -1118,6 +1123,11 @@ async def _run_async(args, cfg: Config) -> int:
         if voice_task:
             voice_task.cancel()
         await aclose_all()
+        if not finished:
+            # Nothing after this block runs on an early return: close here so
+            # the log handle and the SQLite connection do not outlive it.
+            tele.close()
+            tasks.close()
 
     if result.status == "unverified":
         out(
@@ -1874,6 +1884,20 @@ def cmd_serve(args):
         f"brain listening on ws://{args.host}:{args.port}/v1/session (provider={cfg.provider} decider={cfg.decider})",
         flush=True,
     )
+    # The app's quit/restart sends SIGTERM first (BrainProcess.stopNow), so
+    # the brain must unwind through the same cleanup as Ctrl+C - Session.close,
+    # the control socket, the finally blocks - instead of dying at once and
+    # leaving the task unsettled and control-<port>.sock behind (#1931).
+    # The first SIGTERM restores the default, so a second one still kills a
+    # hung brain immediately.
+    if sys.platform != "win32":
+        import signal
+
+        def _term_to_interrupt(signum, frame):  # noqa: ARG001
+            signal.signal(signum, signal.SIG_DFL)
+            raise KeyboardInterrupt
+
+        signal.signal(signal.SIGTERM, _term_to_interrupt)
     try:
         asyncio.run(serve(args.host, args.port, cfg, on_listening=listening))
     except OSError as exc:
