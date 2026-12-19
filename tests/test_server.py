@@ -506,9 +506,9 @@ def test_run_task_mode_covers_one_task_only(monkeypatch):
     asyncio.run(run())
 
 
-def test_session_created_reports_the_endpoint():
-    """session.created carries the address the brain listens on, so the app's
-    status line can show it (public #2286)."""
+def test_session_created_reports_a_remote_model_endpoint():
+    """A remote self-hosted model URL reaches session.created, so the app can
+    name it in consent instead of calling the brain local (public #2286)."""
     from freefall.server.session import Session
 
     class WS:
@@ -518,16 +518,17 @@ def test_session_created_reports_the_endpoint():
         async def send(self, msg):
             self.sent.append(json.loads(msg))
 
-    async def created(endpoint):
+    async def created(cfg):
         ws = WS()
-        await Session(Config(provider="fake:demo"), ws=ws, endpoint=endpoint).create(
-            {"mode": "dry-run", "modes": ["dry-run"]}
-        )
+        await Session(cfg, ws=ws).create({"mode": "dry-run", "modes": ["dry-run"]})
         return next(e for e in ws.sent if e["type"] == "session.created")
 
-    with_ep = asyncio.run(created("127.0.0.1:8765"))
-    assert with_ep["data"]["endpoint"] == "127.0.0.1:8765"
-    without = asyncio.run(created(""))
+    remote = Config(provider="ollama:example")
+    remote.base_urls["ollama"] = "https://gpu-box.example/v1"
+    with_ep = asyncio.run(created(remote))
+    assert with_ep["data"]["endpoint"] == "https://gpu-box.example/v1"
+    local = Config(provider="ollama:example")  # the default is loopback
+    without = asyncio.run(created(local))
     assert "endpoint" not in without["data"]
     from jsonschema import Draft202012Validator
 

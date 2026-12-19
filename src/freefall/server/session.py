@@ -267,9 +267,8 @@ MAX_TALK_S = 120
 
 
 class Session:
-    def __init__(self, cfg, ws=None, task_ids=None, endpoint: str = ""):
+    def __init__(self, cfg, ws=None, task_ids=None):
         self.ws = ws
-        self.endpoint = endpoint
         self.local = ws is None
         self.cfg = cfg
         self.id = "s_" + uuid.uuid4().hex
@@ -500,6 +499,7 @@ class Session:
         self.platform = platform
         if data.get("app_notes") is False:
             self.app_notes = False
+        ep = self.model_endpoint()
         await self.emit(
             "session.created",
             session=self.id,
@@ -512,7 +512,7 @@ class Session:
             # Speech-to-text runs on this Mac (whisper-local): the app says
             # "your voice stays on this Mac" only when its brain reports this.
             voice_local=voice_stays_local(self.cfg),
-            **({"endpoint": self.endpoint} if self.endpoint else {}),
+            **({"endpoint": ep} if ep else {}),
             **({"routines": True} if "routines" in self.capabilities else {}),
             **({"owner_proof": self.owner_proof} if self.owner_proof else {}),
         )
@@ -1080,6 +1080,34 @@ class Session:
             self._history.clear()
         self._history = [h for h in self._history if h[1] == self.mode and now - h[0] <= HISTORY_TTL_S]
         return [(q, a, user) for _, _, q, a, user in self._history]
+
+    def model_endpoint(self) -> str:
+        """The URL this brain sends screen and text to when it is not on this
+        machine: a remote self-hosted endpoint must reach the app's consent
+        and disclosure, or it would pass as local (public #2286). Loopback
+        stays unreported — it is this machine."""
+        from urllib.parse import urlsplit
+
+        from ..config import split_spec
+
+        vendor, _ = split_spec(self.cfg.provider)
+        if not vendor:
+            return ""
+        try:
+            url = self.cfg.base_url(vendor)
+        except Exception:
+            return ""
+        host = (urlsplit(url).hostname or "").lower()
+        if not host or host == "localhost":
+            return ""
+        try:
+            import ipaddress
+
+            if ipaddress.ip_address(host).is_loopback:
+                return ""
+        except ValueError:
+            pass  # a name, not an address: remote until proven otherwise
+        return url
 
     def _end_mode_override(self) -> None:
         """A run_task/start_instant `mode=` override covers one task (public
