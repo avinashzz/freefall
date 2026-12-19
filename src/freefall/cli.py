@@ -279,11 +279,17 @@ def _ping_specs(cfg: Config) -> list[str]:
 
     # Match adapters, not keys: Gemini Live shares a key with the text adapter.
     selected, _ = split_spec(cfg.provider)
-    return [
+    specs = [
         cfg.provider if VENDORS.get(selected) == VENDORS[vendor] else default
         for vendor, default in DEFAULT_PING_MODELS.items()
         if cfg.api_key(vendor)
     ]
+    # A vendor with no default model (Vercel has none) still runs this brain's
+    # selected model: ping that selection instead of skipping it and printing
+    # "All good" without ever asking the API (#1113).
+    if cfg.provider and cfg.api_key(selected) and cfg.provider not in specs:
+        specs.insert(0, cfg.provider)
+    return specs
 
 
 async def _ping(spec: str, cfg: Config) -> tuple[bool, str]:
