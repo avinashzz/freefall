@@ -285,10 +285,14 @@ def ws_logger() -> logging.Logger:
     return log
 
 
-async def serve(host, port, cfg):
+async def serve(host, port, cfg, *, on_listening=None):
     hub = Hub(cfg, owner_token=take_owner_token())
     path = socket_path(port)
     async with listen(hub.websocket, host, port, max_size=8 << 20, origins=[None], logger=ws_logger()):
+        # The socket is bound: a "listening" claim before this raises for a
+        # port in use (#1048).
+        if on_listening is not None:
+            on_listening()
         if sys.platform == "win32":
             control = await _start_windows_control(hub, path)
         else:

@@ -16,6 +16,7 @@ from ..clock import ActionTiming
 from ..commands import COORD_VERBS, ELEMENT_REF_VERBS, GUIDE_VERBS, MUTATING, Command, describe_command, parse_line
 from ..elements import _clean_text
 from ..platforms import resolve_platform
+from ..redact import redact
 from ..act.keys import normalize_key
 from ..safety.gate import MODIFIER_KEYS, SafetyGate, _unside
 from ..tasks.routines import Recording
@@ -33,6 +34,24 @@ def target(cmd, frame):
         y=a.get("y", a.get("y1")),
         display=frame.meta.get("display", 0),
     )
+
+
+def _refused_reason(cmd: Command, error: str | None, timing: ActionTiming) -> str:
+    """Why a refused line stopped the run, in the user's words (#928):
+    the verb plus the client's error code, or the gate's own verdict reason.
+    Typed text never appears here (redact keeps it out of History too)."""
+    # The line as the model wrote it, except typed text (as the repeat guard
+    # keeps it out of its own list): History and brain.log must not echo it.
+    line = "type [redacted]" if cmd.verb in ("type", "el_type") else cmd.raw
+    if error:
+        return f"{line} failed ({error.split(':', 1)[0]})"
+    reason = str(timing.extra.get("verdict_reason") or "").strip()
+    if reason.endswith("(not confirmed)"):
+        base = reason.removesuffix(" (not confirmed)").strip()
+        return f"{line} was not confirmed ({base})" if base else f"{line} was not confirmed"
+    if reason:
+        return f"{line} denied ({reason})"
+    return f"{line} denied"
 
 
 CLIPBOARD_NOTICE = "I copied a picture to your clipboard. It replaced what you had copied before."
@@ -569,7 +588,7 @@ class SessionBrain(Brain):
                 self._recoveries += 1
                 self.feedback.append(f"{cmd.raw} did not run ({error.split(':')[0]}): {hint}")
             else:
-                self.killswitch.trigger("command failed or denied")
+                self.killswitch.trigger(redact(_refused_reason(cmd, error, timing)))
         elif cmd.verb == "note":
             await s.publish_tasks()
         elif cmd.verb in MUTATING:
@@ -608,7 +627,7 @@ class SessionBrain(Brain):
             self._recoveries += 1
             self.feedback.append(why)
         else:
-            self.killswitch.trigger("command failed or denied")
+            self.killswitch.trigger(redact(why))
         return True
 
     async def report(self, timing):

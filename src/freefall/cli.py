@@ -279,11 +279,17 @@ def _ping_specs(cfg: Config) -> list[str]:
 
     # Match adapters, not keys: Gemini Live shares a key with the text adapter.
     selected, _ = split_spec(cfg.provider)
-    return [
+    specs = [
         cfg.provider if VENDORS.get(selected) == VENDORS[vendor] else default
         for vendor, default in DEFAULT_PING_MODELS.items()
         if cfg.api_key(vendor)
     ]
+    # A vendor with no default model (Vercel has none) still runs this brain's
+    # selected model: ping that selection instead of skipping it and printing
+    # "All good" without ever asking the API (#1113).
+    if cfg.provider and cfg.api_key(selected) and cfg.provider not in specs:
+        specs.insert(0, cfg.provider)
+    return specs
 
 
 async def _ping(spec: str, cfg: Config) -> tuple[bool, str]:
@@ -295,13 +301,16 @@ async def _ping(spec: str, cfg: Config) -> tuple[bool, str]:
         t0 = time.perf_counter()
         first = None
         text = ""
-        async for chunk in p.stream([Message("user", "Reply with the single word: ok")], max_tokens=20):
+        # 512, not 20: a reasoning model spends a 20-token budget entirely on
+        # reasoning_content and returns empty content, so every reasoning
+        # model reported FAIL even when it answered (public #1235).
+        async for chunk in p.stream([Message("user", "Reply with the single word: ok")], max_tokens=512):
             if first is None:
                 first = (time.perf_counter() - t0) * 1000
             text += chunk
         total = (time.perf_counter() - t0) * 1000
         if not text.strip():
-            return False, "FAIL no text returned within the 20-token ping limit"
+            return False, "FAIL no text returned within the 512-token ping limit"
         return True, f"ok  first token {first or 0:.0f} ms, total {total:.0f} ms, reply {text.strip()[:20]!r}"
     except Exception as exc:
         return False, f"FAIL {type(exc).__name__}: {str(exc)[:160]}"
@@ -334,7 +343,14 @@ def _local_server_status(r, url: str) -> str:
         return f"reachable at {url} (0 models)"
     if not isinstance(data, list):
         return f"unexpected response ({url})"
-    return f"reachable at {url} ({len(data)} models)"
+    # Only entries that carry a usable model id count (#1000): a 200 with
+    # [None, {}, {"id": 42}, {"id": "   "}] is a server with no models.
+    usable = sum(
+        1
+        for row in data
+        if isinstance(row, dict) and isinstance(row.get("id"), str) and row["id"].strip()
+    )
+    return f"reachable at {url} ({usable} models)"
 
 
 async def _local_servers(cfg: Config, transport=None) -> list[tuple[str, str]]:
@@ -1844,12 +1860,14 @@ def cmd_serve(args):
     if not 0 <= args.port <= 65535:
         print(f"error: port must be 0-65535, got {args.port}", file=sys.stderr)
         return 2
-    print(
+    # Printed only once the socket is bound: "listening" before the bind was
+    # a lie when the port was taken (#1048).
+    listening = lambda: print(  # noqa: E731
         f"brain listening on ws://{args.host}:{args.port}/v1/session (provider={cfg.provider} decider={cfg.decider})",
         flush=True,
     )
     try:
-        asyncio.run(serve(args.host, args.port, cfg))
+        asyncio.run(serve(args.host, args.port, cfg, on_listening=listening))
     except OSError as exc:
         # 48 on macOS, 98 on Linux; Windows sockets report WSAEADDRINUSE (10048).
         if exc.errno in (errno.EADDRINUSE, getattr(errno, "WSAEADDRINUSE", None)):
