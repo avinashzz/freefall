@@ -54,18 +54,21 @@ class TaskStore:
             # Private like the brain's control socket, which shares this folder.
             Path(path).parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         # The database holds what the user typed or said: create it 0600 and
-        # the folder 0700, and tighten both when an older build left them
-        # wider under the default umask (public #1760).
-        if os.name != "nt":
-            path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-            if path.parent.stat().st_mode & 0o077:
-                path.parent.chmod(0o700)
-            if not path.exists():
-                fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o600)
+        # tighten the folder to 0700 when an older build left either wider
+        # under the default umask (public #1760). `path` may be a str, and
+        # ":memory:" must not touch the filesystem at all.
+        if not in_memory and os.name != "nt":
+            folder = Path(path).parent
+            folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+            if folder.stat().st_mode & 0o077:
+                folder.chmod(0o700)
+            db_file = Path(path)
+            if not db_file.exists():
+                fd = os.open(db_file, os.O_RDWR | os.O_CREAT, 0o600)
                 os.close(fd)
         self.db = sqlite3.connect(str(path))
-        if os.name != "nt" and path.stat().st_mode & 0o077:
-            path.chmod(0o600)
+        if not in_memory and os.name != "nt" and Path(path).stat().st_mode & 0o077:
+            Path(path).chmod(0o600)
         self.db.executescript(SCHEMA)
         self.session = session
         self.next_id = next_id
