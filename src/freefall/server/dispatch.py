@@ -314,7 +314,7 @@ class WireSink(Executor):
             await s.emit("ink.draw", shape="rect", params=cmd.args, color="#4285ff", ttl_ms=1200)
         item = dict(
             cmd_id=s.cmd_id,
-            line=cmd.raw,
+            line=_wire_line(cmd),
             seq=frame.seq,
             frame_seq=frame.seq,
             mode=s.mode,
@@ -412,6 +412,22 @@ def _cmd_serial(cmd_id) -> int:
     if isinstance(cmd_id, str) and cmd_id.startswith("c_") and cmd_id[2:].isdigit() and len(cmd_id) <= 24:
         return int(cmd_id[2:])
     return 0
+
+
+def _wire_line(cmd) -> str:
+    """The line as the client's parser must read it: key names in the
+    canonical spelling every client parser knows, not the alias the model
+    wrote. Python accepts `rightctrl`; the Swift parser only has
+    `rightcontrol`, so the original spelling was rejected client-side
+    (public #2161)."""
+    verb = getattr(cmd, "verb", None)
+    if verb is None:
+        return cmd.raw
+    if verb == "press" and cmd.args.get("el") is None:
+        return "press " + "+".join(cmd.args["keys"])
+    if verb in ("hold", "release") and cmd.args.get("el") is None and "key" in cmd.args:
+        return f"{verb} {cmd.args['key']}"
+    return cmd.raw
 
 
 def _open_app_path(line: str) -> bool:

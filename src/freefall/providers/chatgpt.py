@@ -182,6 +182,9 @@ def _candidate_dirs(home: Path) -> list[str]:
         str(home / ".cargo/bin"),
     ]
     dirs += sorted(glob(str(home / ".nvm/versions/node/*/bin")), reverse=True)
+    # The Codex CLI bundled with the ChatGPT desktop app (#2124): a working
+    # fallback when an npm install in the folders above is broken.
+    dirs.append("/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin")
     return dirs
 
 
@@ -317,6 +320,12 @@ def _path_dirs(env: dict[str, str]) -> list[str]:
     return out
 
 
+def _codex_names() -> tuple[str, ...]:
+    """The launcher names to look for. npm on Windows installs codex.cmd,
+    not codex.exe (public #2194)."""
+    return ("codex", "codex.exe", "codex.cmd") if os.name == "nt" else ("codex",)
+
+
 def find_codex(config: Any = None, env: dict[str, str] | None = None, home: Path | None = None) -> str | None:
     """Absolute path to the user's Codex CLI, or None. Looks only; never installs.
 
@@ -338,12 +347,43 @@ def find_codex(config: Any = None, env: dict[str, str] | None = None, home: Path
         if folder in seen or not _safe_owner(Path(folder)):
             continue
         seen.add(folder)
-        names = ("codex", "codex.exe") if os.name == "nt" else ("codex",)
+        names = _codex_names()
         for name in names:
             found = trusted_executable(os.path.join(folder, name))
-            if found:
+            # A wrapper can be trusted and still broken: an nvm npm install
+            # whose native binary is missing exits 1 on every command, which
+            # read as "not signed in" and made sign-in fail forever
+            # (public #2124). Skip candidates that cannot run.
+            if found and _codex_runs(found):
                 return found
     return None
+
+
+_runs_ok: dict[str, bool] = {}
+
+
+def _codex_runs(codex: str) -> bool:
+    """True when `codex --version` exits 0; cached per path for the process."""
+    if codex in _runs_ok:
+        return _runs_ok[codex]
+    import subprocess
+
+    try:
+        proc = subprocess.run(
+            [codex, "--version"],
+            capture_output=True,
+            timeout=5,
+            env=child_env(codex),
+        )
+        ok = proc.returncode == 0
+    except subprocess.TimeoutExpired:
+        # Slow to start (cold cache, endpoint scanner): keep the candidate —
+        # only a fast, clean failure proves the wrapper is broken.
+        ok = True
+    except OSError:
+        ok = False
+    _runs_ok[codex] = ok
+    return ok
 
 
 # Environment the Codex CLI gets: what it needs to run and reach the network,

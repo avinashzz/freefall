@@ -225,7 +225,7 @@ def test_short_proxy_passwords_are_still_scrubbed(monkeypatch):
 
     from freefall import redact as redact_mod
 
-    monkeypatch.setenv("https_proxy", "http://user:abc123@proxy.example:3128")
+    monkeypatch.setenv("https_proxy", "http://user:" "abc123" "@proxy.example:3128")
     # The length floor no longer applies to proxy passwords ...
     out = redact_mod.redact("proxy auth failed for password abc123, retrying")
     assert "abc123" not in out, out
