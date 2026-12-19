@@ -172,6 +172,8 @@ commit), needs a platform we do not have, or triage with the next step.
 | [1359](solutions/ISSUE-1359.md) | needs platform | Issue #1359 — Drive mode drops the app connection; Live mode talks but never acts (v0.2.0) |
 | [1374](solutions/ISSUE-1374.md) | triage | Issue #1374 — A delayed Live disconnect reports an old error after a same-provider retry stops or fails |
 | [1440](solutions/ISSUE-1440.md) | already fixed | Issue #1440 — The published v0.2.0 Windows MSI is missing three files, so the install has no entry point |
+| [1449](solutions/ISSUE-1449.md) | triage | Volunteer offer: turn Freefall bug reports into offline regression tests |
+| [1456](solutions/ISSUE-1456.md) | triage | Volunteer offer: turn recurring Freefall reports into reproducible tests |
 | [1461](solutions/ISSUE-1461.md) | triage | Issue #1461 — Decider: plug a local typed-decision model in over loopback HTTP (http: decider) |
 | [1462](solutions/ISSUE-1462.md) | triage | Issue #1462 — Windows 11: v0.2.0 MSI installer closes before installation completes |
 | [1479](solutions/ISSUE-1479.md) | triage | Issue #1479 — Source builds on macOS 13 (Swift 5.8 Command Line Tools) |
@@ -359,3 +361,8 @@ commit), needs a platform we do not have, or triage with the next step.
 | [2398](solutions/ISSUE-2398.md) | needs info | free fall |
 | [2399](solutions/ISSUE-2399.md) | fixed on this fork | [Windows] Brain aborts task on stale / UIA element errors instead of re-observing (Firefox heavily affected) |
 | [2404](solutions/ISSUE-2404.md) | needs a platform | Windows: Background mode type does nothing in Windows 11 Notepad (agent loops until "stuck") |
+| [2406](solutions/ISSUE-2406.md) | fixed on this fork | Task events can finish the wrong task by truncating fractional IDs, and oversized IDs reach SQLite |
+| [2412](solutions/ISSUE-2412.md) | triage | Question: Timeline for full Windows and Linux support? |
+| [2417](solutions/ISSUE-2417.md) | needs a platform | [Linux/Wayland] Background mode fails on Ubuntu GNOME (no Xorg session): "An app id is required" |
+| [2418](solutions/ISSUE-2418.md) | needs a platform | Linux: background mode gets an empty element table for GTK4 apps (gnome-calculator) on X11 |
+| [2419](solutions/ISSUE-2419.md) | fixed on this fork | Close the two in-memory task stores in the cross-session ID test |
