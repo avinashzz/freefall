@@ -314,7 +314,7 @@ commit), needs a platform we do not have, or triage with the next step.
 | [2231](solutions/ISSUE-2231.md) | triage | Option to change delay between typed characters, add recommended superhuman but safe option |
 | [2234](solutions/ISSUE-2234.md) | triage | Option to force background mode to bring recognized terminal apps to the front and refuse input unless the terminal is frontmost with an on-screen window |
 | [2251](solutions/ISSUE-2251.md) | fixed on this fork | Gemini Computer Use: magnitude_in_pixels is rescaled as if it were a 0-999 value |
-| [2252](solutions/ISSUE-2252.md) | triage | Fast path: a camelCase element name hides both the risk words and the sensitive field words |
+| [2252](solutions/ISSUE-2252.md) | fixed on this fork | Fast path: a camelCase element name hides both the risk words and the sensitive field words |
 | [2253](solutions/ISSUE-2253.md) | fixed on this fork | test_gate_backtracking: the 10 ms absolute cap fails on commodity hardware while every linearity check passes |
 | [2268](solutions/ISSUE-2268.md) | fixed on this fork | run_task(mode=...) changes the session mode permanently, with no idle check and nothing told to the app |
 | [2269](solutions/ISSUE-2269.md) | already fixed on main | A Linux `freefall run` is gated and planned as macOS, so ctrl+w and ctrl+q are allowed without a confirmation |
@@ -331,7 +331,7 @@ commit), needs a platform we do not have, or triage with the next step.
 | [2291](solutions/ISSUE-2291.md) | needs info | Freefall v0.3.0: Return/Enter blocked by safety gate in Drive and Background modes |
 | [2294](solutions/ISSUE-2294.md) | triage | macOS 0.3.0: Background mode failed 5 of 5 simple tasks with claude-haiku-5-5 (Calculator, TextEdit) |
 | [2297](solutions/ISSUE-2297.md) | needs a platform | [Linux/Wayland] Background mode fails on Hyprland: An app id is required |
-| [2298](solutions/ISSUE-2298.md) | triage | Change gate: a control-sized change is never reported, so a click that worked is fed back as doing nothing |
+| [2298](solutions/ISSUE-2298.md) | fixed on this fork | Change gate: a control-sized change is never reported, so a click that worked is fed back as doing nothing |
 | [2301](solutions/ISSUE-2301.md) | triage | A carriage return in a planner line rewrites the confirmation prompt the user reads |
 | [2311](solutions/ISSUE-2311.md) | fixed on this fork | Close the temporary timing log in the doctor data-folder test |
 | [2315](solutions/ISSUE-2315.md) | fixed on this fork | Everyday requests can score an unfinished calculation as correct |
@@ -349,3 +349,13 @@ commit), needs a platform we do not have, or triage with the next step.
 | [2353](solutions/ISSUE-2353.md) | triage | Linux preview: local model (Ollama) times out on non-instant commands; no GUI/app visible |
 | [2357](solutions/ISSUE-2357.md) | needs a platform | Windows MSI installer has no option to choose the installation directory |
 | [2361](solutions/ISSUE-2361.md) | needs info | open |
+| [2365](solutions/ISSUE-2365.md) | triage | Use the Grok subscription the way ChatGPT plan works |
+| [2371](solutions/ISSUE-2371.md) | needs a platform | Free Fall not working for Catchyos niri |
+| [2379](solutions/ISSUE-2379.md) | needs a platform | Drive mode unavailable on macOS 26/27 — CGPreflightPostEventAccess() stays false (app never calls CGRequestPostEventAccess) |
+| [2387](solutions/ISSUE-2387.md) | needs info | Freefall |
+| [2389](solutions/ISSUE-2389.md) | triage | Support Live mode with text/vision-only models via an on-device voice bridge (e.g. OpenCode Go + DeepSeek) |
+| [2392](solutions/ISSUE-2392.md) | triage | [Linux/Hyprland] Background mode: Hyprland ignores preferred_trigger, stop-shortcut never binds (root cause confirmed, hyprwm#312) |
+| [2393](solutions/ISSUE-2393.md) | needs a platform | Windows Installation Process Is Slow and Lacks Clear System Requirements |
+| [2398](solutions/ISSUE-2398.md) | needs info | free fall |
+| [2399](solutions/ISSUE-2399.md) | fixed on this fork | [Windows] Brain aborts task on stale / UIA element errors instead of re-observing (Firefox heavily affected) |
+| [2404](solutions/ISSUE-2404.md) | needs a platform | Windows: Background mode type does nothing in Windows 11 Notepad (agent loops until "stuck") |

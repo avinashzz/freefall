@@ -1,24 +1,35 @@
 # Issue #2298 — freefall
 
 - Upstream: https://github.com/walidboulanouar/freefall/issues/2298
-- Status: **triage**
+- Status: **fixed on this fork**
 
 ## Verdict
 
-Design issue, deliberately filed rather than patched: ChangeGate reports
-changed, and changed is what tells the brain whether an action worked. On
-a 1920x1080 screen a control-sized change falls under the gate's threshold
-(reporter measured a 96x60 control), so _settle tells the model a click
-that worked changed nothing and refuses the done written after it. Three
-consumers of changed would change behaviour with any threshold fix, which
-is why the reporter asked for a maintainer.
+Both mechanisms the reporter measured are real and both are fixed, taking
+their candidate fixes 1 + 2:
 
-Design sketch (not applied): keep the absolute floor for full-screen
-changes, but treat a change that overlaps the clicked control's rect (the
-executor already knows the target) as changed regardless of pixel count -
-scope the exception to the region the action touched instead of lowering
-the global threshold.
+- **Two baselines** (capture/gate.py): `last_thumb` still feeds the keep
+  decision exactly as before (same frames kept, same bandwidth), while
+  `changed` reads a new `changed_thumb` that only moves when the answer
+  was yes. A heartbeat keep can no longer make slow change invisible: the
+  reporter's progress-bar repro (1 % steps, shipped 2 s heartbeat) now
+  crosses the threshold again instead of only ever reporting the first
+  frame.
+- **Worst tile, not the frame mean**: `changed` takes the largest tile mean
+  over a 6x4 grid of the 96x60 thumbnail (16x15 px tiles, BOX downscale),
+  so the reporter's 120x32 button - 0.310 on the whole-frame mean, far
+  under 1.5 - now clears the threshold, while the keep path and the frame's
+  `diff` are untouched. The 16x16 checkbox (0.034 mean, ~0.8 worst tile)
+  still sits under it, which is the part the reporter expected tiling to
+  fix only partly.
+
+Signature, consumers and docstring contract are unchanged: `check()` still
+returns `(keep, changed, score)`, and `_settle`, `_replan_watch`,
+`_moved_since_mutation` and `resolve` keep reading the same flag. Tests in
+tests/test_safety_tasks_capture.py: the heartbeat can no longer hide slow
+change, and a button-sized change counts only because of the tiles (the
+test asserts the frame mean alone would have missed it).
 
 ## Response draft
 
-Triage for the maintainer - sketch above; the fix changes what changed means for three call sites and needs a design decision.
+Both picks are in: changed now has its own baseline that only moves on a real change (heartbeat keeps cannot swallow slow drift) and is scored as the worst 6x4 tile of the thumbnail, so your 120x32 button registers while the keep decision, bandwidth and all four consumers stay exactly as they were. The checkbox is still under the tile threshold, as your analysis predicted - that is the remaining gap, and the floor path is what catches it today.
