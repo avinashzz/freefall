@@ -99,43 +99,13 @@ echo The brain keeps running in its own window; close that window to stop it.
 echo.
 
 :ask
-set "TASK="
-set /p "TASK=What should Freefall do? "
-if not defined TASK goto ask
-setlocal EnableDelayedExpansion
-rem A blank or quote-only line is not a task: ask again, as blank does (#1061).
-set "CHECK=!TASK:"=!"
-if defined CHECK goto escape_task
-endlocal
-goto ask
-:escape_task
-rem Build the argument the way Windows parses it (#1061): every backslash that
-rem precedes a quote or ends the task is doubled, and each quote is escaped
-rem with one backslash, which is what cmd.exe's argument parser reads back.
-rem so open "C:\Temp\" and open C:\ reach the brain exactly as typed. Delayed
-rem expansion keeps & | < > ^ in the task as text.
-set "OUT="
-set "PEND="
-set "REST=!TASK!"
-:escape_one
-if not defined REST goto escaped
-set "CH=!REST:~0,1!"
-set "REST=!REST:~1!"
-set "NOQ=!CH:"=!"
-if defined NOQ (
-  set "OUT=!OUT!!PEND!!CH!"
-  set "PEND="
-  goto escape_one
-)
-rem A quote keeps the backslashes in front of it: doubled, then the quote
-rem escaped, which is what cmd.exe's argument parser reads back.
-set "OUT=!OUT!!PEND!!PEND!\""
-set "PEND="
-goto escape_one
-:escaped
-rem Backslashes at the very end double too, before our closing quote.
-set "TASK=!OUT!!PEND!!PEND!"
-"!CLIENT!" --text "!TASK!"
-endlocal
+rem The task is read and handed to the client by the bundled Python: the
+rem console line (any length, Unicode included) never passes through cmd's
+rem argument quoting, which cannot round-trip a trailing backslash or an
+rem embedded quote, and set /p stops at 1023 characters (#1061, #1292).
+rem Python exits 2 for a blank or quote-only line: ask again, silently.
+<nul set /p "=What should Freefall do? "
+"%HERE%brain\python\python.exe" -I -B -c "import sys,subprocess;t=sys.stdin.readline();t=t[:-1] if t.endswith(chr(10)) else t;t=t[:-1] if t.endswith(chr(13)) else t;sys.exit(2 if not t.replace(chr(34),'').strip() else subprocess.run([sys.argv[1],'--text',t]).returncode)" "%CLIENT%"
+if errorlevel 2 if not errorlevel 3 goto ask
 echo.
 goto ask
