@@ -291,8 +291,23 @@ def _glued_command(tail: list[str]) -> str | None:
     return None
 
 
+def _outside_quotes(s: str) -> str:
+    """Straighten smart quotes only outside double-quoted text: `type "It's
+    \"gut\""` must type the curly quotes the user wrote, not flatten them
+    before the parser sees the string (public #1768)."""
+    out: list[str] = []
+    in_quote = False
+    for ch in s:
+        if ch == '"':
+            in_quote = not in_quote
+            out.append(ch)
+        else:
+            out.append(ch if in_quote else ch.translate(_SMART))
+    return "".join(out)
+
+
 def _clean(line: str) -> str:
-    s = line.translate(_SMART).strip()
+    s = _outside_quotes(line).strip()
     s = _PREFIX.sub("", s, count=1)
     s = s.rstrip("`").strip()
     # click(10, 20) / click 10,20 -> click 10 20
@@ -558,7 +573,16 @@ def parse_line(
     if verb == "press":
         if not tokens:
             return bad("press needs KEY[+KEY]")
-        combo = parse_combo(rest.replace(" ", "")) if "+" in rest else parse_combo(tokens[0])
+        if "+" in rest:
+            combo = parse_combo(rest.replace(" ", ""))
+        else:
+            combo = parse_combo(tokens[0])
+            extra = tokens[1:]
+            # `press enter tab` used to press Return and drop the rest with no
+            # word said; a non-annotation tail is a second key or command the
+            # line never ran (public #1763).
+            if extra and not extra[0].startswith(("[", "(")):
+                return bad("send one command per line; join simultaneous keys with +")
         if combo is None:
             return bad(f"unknown key in {rest!r}")
         return Command("press", {"keys": combo}, raw, index)

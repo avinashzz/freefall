@@ -127,3 +127,32 @@ def test_a_second_command_on_the_same_line_is_rejected_not_dropped():
     assert isinstance(annotated, Command) and annotated.args == {"x": 10, "y": 72}
     annotated = parse_line('drag 10 16 70 74 (button "Delete selected")', width=200, height=200)
     assert isinstance(annotated, Command) and annotated.args == {"x1": 10, "y1": 16, "x2": 70, "y2": 74}
+
+
+def test_press_extra_key_is_refused_not_dropped():
+    """`press enter tab` must not press Return and drop the rest (#1763)."""
+    from freefall.commands import parse_line
+
+    rejected = parse_line("press enter tab")
+    assert getattr(rejected, "reason", None) == "send one command per line; join simultaneous keys with +"
+    # The intended spellings still parse.
+    combo = parse_line("press enter+tab")
+    assert combo.args["keys"] == ["return", "tab"]
+    single = parse_line("press enter")
+    assert single.args["keys"] == ["return"]
+    # A brain annotation tail stays allowed.
+    note = parse_line("press enter [done next]")
+    assert getattr(note, "reason", None) is None or not hasattr(note, "args") or note.args["keys"] == ["return"]
+
+
+def test_curly_quotes_inside_type_text_stay_curly():
+    """Straightening happens outside quoted text only: the user asked to type
+    `It's „gut“` with its curly quotes intact (#1768)."""
+    from freefall.commands import parse_line
+
+    cmd = parse_line('type "It\u2019s \u201egut\u201c"')
+    assert cmd.args["text"] == "It\u2019s \u201egut\u201c"
+    # Outside quotes the normalisation still runs (dictation output).
+    from freefall.commands import _clean
+
+    assert "\u2019" not in _clean("\u2018click\u2019 10 20")
