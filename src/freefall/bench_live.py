@@ -234,9 +234,11 @@ class Bench:
         self.port = self.server.sockets[0].getsockname()[1]
 
     async def fixture_up(self) -> None:
-        subprocess.run(["pkill", "-x", "FixtureApp"], check=False)
+        # Blocking calls leave the loop: pkill/open and file reads run in
+        # threads or as child processes (public #1955).
+        await _bg("pkill", "-x", "FixtureApp")
         await asyncio.sleep(0.5)
-        subprocess.run(["open", "-g", "-n", str(self.fixture)], check=True)
+        await _check("open", "-g", "-n", str(self.fixture))
         for _ in range(40):
             await asyncio.sleep(0.25)
             if (await self.read_label("opened-label")) == "Nothing opened":
@@ -269,7 +271,8 @@ class Bench:
     async def client_up(self, log_path: Path, client: str = "headless"):
         before = set(self.hub.sessions)
         async with AsyncExitStack() as startup:
-            fh = startup.enter_context(log_path.open("w", encoding="utf-8"))
+            fh = await asyncio.to_thread(log_path.open, "w", encoding="utf-8")
+            startup.enter_context(fh)
             proc = await asyncio.create_subprocess_exec(
                 *self.client_args(client),
                 stdout=fh,
@@ -629,6 +632,21 @@ def _fmt(v, nd=0):
     return f"{v:.{nd}f}" if nd else f"{v:.0f}"
 
 
+async def _bg(*cmd: str) -> None:
+    """Run a short child process without blocking the loop; ignore its exit
+    code (pkill finds nothing and that is fine)."""
+    proc = await asyncio.create_subprocess_exec(*cmd, stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
+    await proc.wait()
+
+
+async def _check(*cmd: str) -> None:
+    """Like _bg but a non-zero exit is an error (open failing to launch)."""
+    proc = await asyncio.create_subprocess_exec(*cmd, stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
+    rc = await proc.wait()
+    if rc:
+        raise subprocess.CalledProcessError(rc, cmd)
+
+
 async def bench_live(args, cfg: Config) -> int:
     root = Path(__file__).resolve().parents[2]
     freefall = Path(args.freefall or root / "app/build/freefall-client")
@@ -693,7 +711,7 @@ async def bench_live(args, cfg: Config) -> int:
                     break
                 await asyncio.sleep(args.pause)
     finally:
-        subprocess.run(["pkill", "-x", "FixtureApp"], check=False)
+        await _bg("pkill", "-x", "FixtureApp")
         bench.server.close()
     print()
     print(table(results))
