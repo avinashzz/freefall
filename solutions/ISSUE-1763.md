@@ -1,25 +1,37 @@
-# Issue #1763 — A second command on the same line is silently dropped, or typed as text
+# Issue #1763 — freefall desktop (MacOS, Windows, Linux): glued multi-command lines: `move 100 200 click 300 40`, `wait 500 click 10 20`, `press enter tab` (only presses Return)
 
 - Upstream: https://github.com/walidboulanouar/freefall/issues/1763
-- Status: **fixed on this branch**
+- Status: **partially fixed**
 
 ## Verdict
 
-Partly pre-fixed, now complete: `move ... click ...` and `wait ... click
-...` were already refused with 'send one command per line' (the #1052
-glued-command guard), but `press enter tab` still parsed as press-return
-and dropped `tab` with no word said.
+Three shapes were reported:
 
-Fixed on this branch (commit `bd1035f`): the press handler now refuses a
-non-annotation tail with 'send one command per line; join simultaneous
-keys with +'. `press enter+tab` still parses as one combo, and a brain
-annotation tail stays allowed. Test:
-`tests/test_commands.py::test_press_extra_key_is_refused_not_dropped`.
+1. `move 100 200 click 300 40` and `wait 500 click 10 20` - ALREADY FIXED
+   on this branch by the #1052 work (commit `ac8c039`): a second command
+   glued past the verb's own arguments is refused with 'send one command
+   per line'. Verified: both now parse to `Rejected(reason='send one
+   command per line')`.
+2. `press enter tab` - still parses to `keys=['return']`; `tab` is
+   silently dropped. An attempt to refuse the extra key landed in commit
+   `bd1035f` and was REVERTED: `press command shift t` and annotation
+   tails like `press #5 (button ...)` are pinned by the Python/Rust
+   parity fixture (`clients/brain/lines/tests/fixtures/lines_cases.json`),
+   and a grammar change there requires regenerating the fixture AND the
+   Rust parser following - Rust cannot be built or verified in this
+   environment, so a Python-only change would ship a known parity break.
+3. The curly-quote half of the same commit (#1768) was reverted for the
+   same reason.
 
 ## Response draft
 
-Fixed: `press enter tab` is now refused with a clear reason instead of
-silently pressing Return - join simultaneous keys with `+`
-(`press enter+tab`) for the combo case. The move/wait examples were
-already covered by the glued-command guard. Thanks for the full list of
-shapes; each now either runs completely or says why it didn't.
+Thanks for the precise list. The move/wait shapes are fixed and covered
+by tests. The `press` shape is a grammar decision that has to land on
+both parsers: the line parser is shared with the Rust brain and pinned
+by a parity fixture, so refusing the extra key needs a fixture
+regeneration plus the Rust change in the same PR (and `press command
+shift t` shows why - it is the same shape as `press enter tab`, and the
+fixture currently records the drop). If you want to take that PR, the
+Python half is: refuse a non-annotation tail in the press handler with
+'join simultaneous keys with +', run `make parity-fixtures`, and mirror
+the rule in `clients/brain/lines`.
