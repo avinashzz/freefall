@@ -155,3 +155,52 @@ formatted to be pasted as issue comments.
 | [1159](solutions/ISSUE-1159.md) | MCP status can report a stopped task as done after the brain process restarts | ✅ already fixed |
 | [1164](solutions/ISSUE-1164.md) | MCP clients cannot tell a request for user input from a completed task | ✅ already fixed |
 | [1167](solutions/ISSUE-1167.md) | Freefall.app crashes at launch on macOS 27.2 when built with Xcode's macOS 27.3 SDK (`Date >=` is missing at runtime) | 📝 triage |
+| [1182](solutions/ISSUE-1182.md) | macOS headless Live can show Listening when the client has no microphone input | 📝 triage |
+| [1185](solutions/ISSUE-1185.md) | Linux (Wayland): ScreenCast links by the portal's node id in a fresh PipeWire connection; with a webcam attached the stream links to the camera and the client reports "no frame from the compositor yet" | 🧪 needs platform |
+| [1189](solutions/ISSUE-1189.md) | Bringing the Complete Freefall Desktop Experience to Windows 🔥 | 📝 triage |
+| [1190](solutions/ISSUE-1190.md) | windows version is not even opening | 📝 triage |
+| [1202](solutions/ISSUE-1202.md) | Local Model options are very limited | 📝 triage |
+| [1207](solutions/ISSUE-1207.md) | Mic never starts: "Failed to create tap due to format mismatch" when the input device rate differs from the output (48 kHz in, 44.1 kHz out) | 🧪 needs platform |
+| [1213](solutions/ISSUE-1213.md) | Windows v0.2.0: Cannot connect to the Brain – connection refused on port 8765 | 📝 triage |
+| [1217](solutions/ISSUE-1217.md) | Every frame held with "can't check the focused field": system-wide AXFocusedApplication fails with -25204 while the front app answers | 🧪 needs platform |
+| [1220](solutions/ISSUE-1220.md) | Local AI can still send screenshots to OpenAI | ✅ already fixed |
+| [1225](solutions/ISSUE-1225.md) | Linux: 1920 px screenshots time out with local Ollama models | ✅ already fixed |
+| [1226](solutions/ISSUE-1226.md) | KeyError: 'cmd_id' kills every task on Windows with the gemini provider (0.2.0) | 📝 triage |
+| [1237](solutions/ISSUE-1237.md) | macOS: "Voice stays on this Mac: Live is off" error is misleading when an on-device speech model is selected | 🧪 needs platform |
+| [1238](solutions/ISSUE-1238.md) | Support for Intel Macs (macOS x86_64) + Developer Help Wanted | 📝 triage |
+| [1240](solutions/ISSUE-1240.md) | Freefall v0.2.0 on Windows 11: Private Mode Fails to Detect Visible Notepad Window | 🧪 needs platform |
+| [1259](solutions/ISSUE-1259.md) | Linux AppImage: no screen capture on Hyprland (Wayland DMA-BUF frames not handled) | 🧪 needs platform |
+| [1260](solutions/ISSUE-1260.md) | Windows: `freefall run --live` (Python CLI) posts macOS keycodes, mangles typed text, and confirm-gates every `type` | 🧪 needs platform |
+| [1266](solutions/ISSUE-1266.md) | Windows 11 launch exits with “Windows.Graphics.Capture is not supported here | 🧪 needs platform |
+| [1276](solutions/ISSUE-1276.md) | Add `OLLAMA_API_KEY` support: Bearer auth is implemented but not wired to the `ollama` vendor | ✅ already fixed |
+| [1281](solutions/ISSUE-1281.md) | Add Roman Urdu and Urdu Hindi code switching voice command fixtures | 📝 triage |
+| [1286](solutions/ISSUE-1286.md) | [Feature Request] Support local deployment of the decision model SingVL-S1-4B for on-premise decision-making to prevent privacy leakage | 📝 triage |
+| [1287](solutions/ISSUE-1287.md) | Explore a fine-tuned decision model for speed | 📝 triage |
+| [1292](solutions/ISSUE-1292.md) | Windows launcher: set /p splits task lines longer than 1023 characters | 🔧 fixed here |
+| [1297](solutions/ISSUE-1297.md) | macOS, Private mode on System Settings: a sidebar click does nothing in Background (reported ok), is refused in Drive (no reason shown), and the task still ends "done" | 🧪 needs platform |
+| [1307](solutions/ISSUE-1307.md) | macOS: single-app frame heartbeats stall on a quiet external display without moving the window | 🧪 needs platform |
+| [1359](solutions/ISSUE-1359.md) | Drive mode drops the app connection; Live mode talks but never acts (v0.2.0) | 🧪 needs platform |
+| [1374](solutions/ISSUE-1374.md) | A delayed Live disconnect reports an old error after a same-provider retry stops or fails | 📝 triage |
+| [1440](solutions/ISSUE-1440.md) | The published v0.2.0 Windows MSI is missing three files, so the install has no entry point | ✅ already fixed |
+| [1461](solutions/ISSUE-1461.md) | Decider: plug a local typed-decision model in over loopback HTTP (http: decider) | 📝 triage |
+| [1462](solutions/ISSUE-1462.md) | Windows 11: v0.2.0 MSI installer closes before installation completes | 📝 triage |
+| [1479](solutions/ISSUE-1479.md) | Source builds on macOS 13 (Swift 5.8 Command Line Tools) | 📝 triage |
+| [1483](solutions/ISSUE-1483.md) | A reply cut at max_tokens runs its half-written last line | ✅ already fixed |
+| [1492](solutions/ISSUE-1492.md) | Error: "Model not Found" | 📝 triage |
+| [1495](solutions/ISSUE-1495.md) | Linux Wayland (niri): link fails with "no more input formats" because the format offer has no Video:modifier; DMA-BUF frames are never read | 🧪 needs platform |
+| [1503](solutions/ISSUE-1503.md) | Lines after a rejected line in the same reply still run | 📝 triage |
+| [1508](solutions/ISSUE-1508.md) | Mac Permission | 📝 triage |
+| [1510](solutions/ISSUE-1510.md) | MCP: `freefall_observe` has no element table, and the Linux/Windows clients cannot stay connected for MCP control | 📝 triage |
+| [1526](solutions/ISSUE-1526.md) | macOS: run Parakeet v3 with Core ML (Neural Engine) instead of ONNX on the CPU | 📝 triage |
+| [1528](solutions/ISSUE-1528.md) | Feedback and Feature Suggestions for Freefall | 📝 triage |
+| [1533](solutions/ISSUE-1533.md) | ChatGPT plan: `codex login` is ignored until the brain restarts | ✅ already fixed |
+| [1546](solutions/ISSUE-1546.md) | Feature request: Support Gemini Decision 2 as a decision/pre-screening model | 📝 triage |
+| [1565](solutions/ISSUE-1565.md) | Contributor coordination: how do we avoid duplicate PRs? | 📝 triage |
+| [1573](solutions/ISSUE-1573.md) | Direct commands (`act` / MCP `freefall_act`) press Send and Confirm without asking when the decider is `local` | 📝 triage |
+| [1578](solutions/ISSUE-1578.md) | Windows Version installed but its Not in Apps? Is this Malware? Sorry i am really confused now | 📝 triage |
+| [1594](solutions/ISSUE-1594.md) | A Linux brain treats itself as macOS unless the client names a platform | 🔧 fixed here |
+| [1597](solutions/ISSUE-1597.md) | macOS: fix Swift 6 concurrency warnings in Capture.swift and SpeechModel.swift | 🧪 needs platform |
+| [1598](solutions/ISSUE-1598.md) | Custom voice and transcription engines: plug in the app you already use, plus a "give this to your agent" button | 📝 triage |
+| [1600](solutions/ISSUE-1600.md) | macOS: configure a local HTTP proxy for ChatGPT plan users | 📝 triage |
+| [1609](solutions/ISSUE-1609.md) | feat: optional outbound webhook/callback tool (as MCP client) in Live mode to wake external agents | 📝 triage |
+| [1611](solutions/ISSUE-1611.md) | bench live sends audio before capture would finish and pads a short final packet | 📝 triage |
