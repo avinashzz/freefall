@@ -383,6 +383,10 @@ def _checked(key: str, current: Any, value: Any) -> Any:
         expected, ok = "a number", isinstance(value, (int, float)) and not isinstance(value, bool)
         if ok:
             value = float(value)
+            # tomllib reads `nan`/`inf` literals; the env path refuses them
+            # too (public #2071) - risk_threshold = nan would silently make
+            # every risk check false and skip the confirmation gate.
+            ok = math.isfinite(value)
     elif isinstance(current, str):
         expected, ok = "a string", isinstance(value, str)
     elif isinstance(current, list):
