@@ -219,10 +219,19 @@ def failure_message(result) -> str:
         text = "Task exceeded its time limit"
     elif result.status == "stuck" and (result.error or "").startswith(REFUSED_STUCK):
         # No model text in it: the reason only counts turns (public #1226).
-        text = (
-            "Stopped: every planned line was refused for several turns, so nothing ran "
-            "(for example a system shortcut, which Background and Private mode never send)"
-        )
+        # When earlier lines already reached the client, say so instead of
+        # claiming nothing ran - that claim made a repeat look safe (#1981).
+        if result.lines_ran:
+            text = (
+                f"Stopped: every planned line was refused for several turns; {result.lines_ran} earlier line(s) ran - "
+                "look at the screen before repeating "
+                "(for example a system shortcut, which Background and Private mode never send)"
+            )
+        else:
+            text = (
+                "Stopped: every planned line was refused for several turns, so nothing ran "
+                "(for example a system shortcut, which Background and Private mode never send)"
+            )
     elif result.status == "stuck":
         # The repeat guard's reason quotes the repeated lines, which can hold
         # text the model typed: never echoed to the overlay, History or log.
@@ -1111,7 +1120,12 @@ class Session:
         # Instant commands ("scroll down", "next tab", ...) run without a model.
         # A task re-activated from the list or sent to a named provider is
         # always planned by the model.
-        if routine is None and key is None and provider is None:
+        # The Linux Background client refuses every pointer and key line
+        # (BACKGROUND_REFUSAL in clients/linux/src/input.rs), so an instant
+        # plan could never run there: the text goes to the planner, which
+        # sees the element table and can use type #N / press #N (public #1982).
+        instant_ok = not (self.platform == "linux" and (mode or self.mode) == "background")
+        if instant_ok and routine is None and key is None and provider is None:
             # Browser shortcuts need the app input goes to: the target, else
             # the app the client reports in front (None when it does not say).
             front = self.state.get("frontmost_app")
