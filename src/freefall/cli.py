@@ -7,6 +7,7 @@ import asyncio
 import errno
 import json
 import os
+import re
 import shutil
 import socket
 import sys
@@ -358,9 +359,13 @@ async def _local_servers(cfg: Config, transport=None) -> list[tuple[str, str]]:
 
     out = []
     # Loopback servers skip HTTP(S)_PROXY: a proxy cannot reach this Mac's localhost.
+    # Connect stays quick; the read gets 5 s: a healthy Ollama with a large
+    # model library streams a big /models JSON and 0.5 s read was falsely
+    # reported as "not running" (public #1838).
+    probe = httpx.Timeout(connect=0.5, read=5.0, write=0.5, pool=0.5)
     async with (
-        httpx.AsyncClient(timeout=0.5, trust_env=False, transport=transport) as local_c,
-        httpx.AsyncClient(timeout=0.5, transport=transport) as remote_c,
+        httpx.AsyncClient(timeout=probe, trust_env=False, transport=transport) as local_c,
+        httpx.AsyncClient(timeout=probe, transport=transport) as remote_c,
     ):
         for vendor in ("ollama", "lmstudio", "vllm"):
             try:
@@ -369,12 +374,15 @@ async def _local_servers(cfg: Config, transport=None) -> list[tuple[str, str]]:
                 out.append((vendor, f"misconfigured: {exc}"))
                 continue
             c = local_c if _is_loopback(url) else remote_c
+            # Probe `localhost` as 127.0.0.1: on Windows the ::1 attempt can
+            # stall the whole probe before IPv4 answers.
+            probe_url = re.sub(r"^(https?://)localhost\b", r"\g<1>127.0.0.1", url)
             # A gateway that asks for a key (public #1283): the vendor's own key,
             # to that vendor's configured address only.
             key = cfg.api_key(vendor)
             headers = {"authorization": f"Bearer {key}"} if key else None
             try:
-                r = await c.get(f"{url}/models", headers=headers)
+                r = await c.get(f"{probe_url}/models", headers=headers)
                 out.append((vendor, _local_server_status(r, url)))
             except Exception:
                 out.append((vendor, f"not running ({url})"))
