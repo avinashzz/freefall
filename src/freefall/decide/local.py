@@ -160,12 +160,18 @@ _LOOKALIKES = str.maketrans(
 )
 
 
+_CAMEL = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
+
+
 def normalize(text: str) -> str:
     """The text as a reader sees it: compatibility forms folded (fullwidth
-    Ｓｅｎｄ, math 𝐒𝐞𝐧𝐝 and ligatures become Send; decomposed accents are
-    composed), case folded (Paßwort becomes passwort) and invisible
+    Ｓｅｎｄ, math 𝐒𝐞𝐧ｄ and ligatures become Send; decomposed accents are
+    composed), a space at every camelCase hump (UI toolkits write
+    `deleteButton` and `apiKey` as one word, which no word boundary could
+    see, public #2252), case folded (Paßwort becomes passwort) and invisible
     characters dropped."""
-    return _INVISIBLE.sub("", unicodedata.normalize("NFKC", text)).casefold()
+    split = _CAMEL.sub(" ", _INVISIBLE.sub("", unicodedata.normalize("NFKC", text)))
+    return split.casefold()
 
 
 def strip_marks(text: str) -> str:
