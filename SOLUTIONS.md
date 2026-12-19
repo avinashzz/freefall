@@ -1,231 +1,245 @@
-# Issue solutions — upstream `walidboulanouar/freefall`
+# Solutions
 
-Bulk solution sweep of the upstream issue tracker (305 open issues at sweep
-start). Each file here is the analysis and solution for one upstream issue,
-with file/line evidence against the current `main` tree. The upstream Issues
-API is not writable from this account, so the write-ups live here; they are
-formatted to be pasted as issue comments.
+Write-ups of every issue in the sweep: what the reporter saw, what the code
+does today, and the verdict - already fixed, fixed on this fork (with the
+commit), needs a platform we do not have, or triage with the next step.
 
-| Status | Meaning |
-|---|---|
-| ✅ already fixed | Current `main` contains the fix; file records the evidence |
-| 🔧 fixed here | Fix authored in this sweep (commit cited in the file) |
-| 📝 triage | Support question / duplicate / out-of-scope; response draft inside |
-| 🧪 needs platform | Fix sketched; needs macOS/Windows hardware to verify |
-
-## Index
-
-| # | Title | Status |
-|---|---|---|
-| [42](solutions/ISSUE-42.md) | Windows support (terminal-first) | 📝 triage |
-| [63](solutions/ISSUE-63.md) | Windows and Linux: help wanted | ✅ already fixed |
-| [70](solutions/ISSUE-70.md) | macOS: let approved clicks run while the companion animates | 📝 triage |
-| [71](solutions/ISSUE-71.md) | Live mode: react sooner when a new target appears on screen | 📝 triage |
-| [72](solutions/ISSUE-72.md) | Benchmark screen-to-click latency and task completion in the macOS app | 📝 triage |
-| [73](solutions/ISSUE-73.md) | Live mode fails behind a system SOCKS proxy (python-socks missing), and the error is hidde | ✅ already fixed |
-| [82](solutions/ISSUE-82.md) | STT mis-detects the language on short French utterances, no way to force it | ✅ already fixed |
-| [85](solutions/ISSUE-85.md) | Live can run a second action at the same time, mis-reads typed words as failure, and ignor | ✅ already fixed |
-| [95](solutions/ISSUE-95.md) | Planner repeats the same actions every turn until max_turns: no repeated-step guard | ✅ already fixed |
-| [96](solutions/ISSUE-96.md) | Failed tasks always show "Task ended without verification"; model errors are never shown o | ✅ already fixed |
-| [119](solutions/ISSUE-119.md) | Live without a Gemini key drops the session; brain.log is wiped on each brain start; CLT-o | 🔧 fixed here |
-| [122](solutions/ISSUE-122.md) | issue #122 | 📝 triage |
-| [123](solutions/ISSUE-123.md) | issue #123 | 📝 triage |
-| [125](solutions/ISSUE-125.md) | issue #125 | 📝 triage |
-| [126](solutions/ISSUE-126.md) | issue #126 | 📝 triage |
-| [127](solutions/ISSUE-127.md) | issue #127 | 📝 triage |
-| [128](solutions/ISSUE-128.md) | issue #128 | 📝 triage |
-| [129](solutions/ISSUE-129.md) | issue #129 | 📝 triage |
-| [130](solutions/ISSUE-130.md) | issue #130 | 📝 triage |
-| [131](solutions/ISSUE-131.md) | issue #131 | 📝 triage |
-| [132](solutions/ISSUE-132.md) | issue #132 | 📝 triage |
-| [133](solutions/ISSUE-133.md) | issue #133 | 📝 triage |
-| [134](solutions/ISSUE-134.md) | issue #134 | 📝 triage |
-| [135](solutions/ISSUE-135.md) | issue #135 | 📝 triage |
-| [136](solutions/ISSUE-136.md) | issue #136 | 📝 triage |
-| [137](solutions/ISSUE-137.md) | issue #137 | 📝 triage |
-| [138](solutions/ISSUE-138.md) | issue #138 | 📝 triage |
-| [139](solutions/ISSUE-139.md) | issue #139 | 📝 triage |
-| [140](solutions/ISSUE-140.md) | issue #140 | 📝 triage |
-| [141](solutions/ISSUE-141.md) | issue #141 | 📝 triage |
-| [142](solutions/ISSUE-142.md) | issue #142 | 📝 triage |
-| [143](solutions/ISSUE-143.md) | issue #143 | 📝 triage |
-| [144](solutions/ISSUE-144.md) | issue #144 | 📝 triage |
-| [145](solutions/ISSUE-145.md) | issue #145 | 📝 triage |
-| [146](solutions/ISSUE-146.md) | issue #146 | 📝 triage |
-| [147](solutions/ISSUE-147.md) | issue #147 | 📝 triage |
-| [148](solutions/ISSUE-148.md) | issue #148 | 📝 triage |
-| [149](solutions/ISSUE-149.md) | issue #149 | 📝 triage |
-| [150](solutions/ISSUE-150.md) | issue #150 | 📝 triage |
-| [151](solutions/ISSUE-151.md) | issue #151 | 📝 triage |
-| [152](solutions/ISSUE-152.md) | issue #152 | 📝 triage |
-| [153](solutions/ISSUE-153.md) | issue #153 | 📝 triage |
-| [154](solutions/ISSUE-154.md) | issue #154 | 📝 triage |
-| [155](solutions/ISSUE-155.md) | issue #155 | 📝 triage |
-| [156](solutions/ISSUE-156.md) | issue #156 | 📝 triage |
-| [158](solutions/ISSUE-158.md) | issue #158 | 📝 triage |
-| [159](solutions/ISSUE-159.md) | issue #159 | 📝 triage |
-| [160](solutions/ISSUE-160.md) | issue #160 | 📝 triage |
-| [161](solutions/ISSUE-161.md) | issue #161 | 📝 triage |
-| [162](solutions/ISSUE-162.md) | issue #162 | 📝 triage |
-| [163](solutions/ISSUE-163.md) | issue #163 | 📝 triage |
-| [165](solutions/ISSUE-165.md) | issue #165 | 📝 triage |
-| [169](solutions/ISSUE-169.md) | issue #169 | 📝 triage |
-| [210](solutions/ISSUE-210.md) | macOS: regression coverage for reply bubble crash after text submission | 📝 triage |
-| [214](solutions/ISSUE-214.md) | Background `type` can report ok while nothing was typed | 🧪 needs platform |
-| [264](solutions/ISSUE-264.md) | Push-to-talk reports “invalid event or busy session” | 📝 triage |
-| [272](solutions/ISSUE-272.md) | Support offline Russian and English transcription with GigaAM v4 | 📝 triage |
-| [282](solutions/ISSUE-282.md) | Windows: the chatgpt: provider refuses every Codex install (trust check is POSIX-only); doctor says "not found" | 🔧 fixed here |
-| [309](solutions/ISSUE-309.md) | Would a short PR template and a few triage labels help with reviews? | ✅ already fixed |
-| [371](solutions/ISSUE-371.md) | Drive mode stops itself when Karabiner-Elements is running and the task switches apps | 🧪 needs platform |
-| [379](solutions/ISSUE-379.md) | [Feature] Enable hands-free computer control with voice and gaze | 📝 triage |
-| [420](solutions/ISSUE-420.md) | Add 0G Private Computer as a provider | 📝 triage |
-| [422](solutions/ISSUE-422.md) | Instant commands turn right-clicks and double-clicks into single left-clicks with tabs or nonbreaking spaces | ✅ already fixed |
-| [423](solutions/ISSUE-423.md) | Still not so smooth onbboarding like the original skydrive and also the gemini models are not working | 📝 triage |
-| [544](solutions/ISSUE-544.md) | App not running smoothly on mac | 📝 triage |
-| [747](solutions/ISSUE-747.md) | Windows: Background mode UIA actions steal foreground focus while takeover is disabled | 🧪 needs platform |
-| [748](solutions/ISSUE-748.md) | Windows: WinCapture caches monitor layout at startup, causing stale bounds and NoTargetWindow after display rearrangement | 🧪 needs platform |
-| [759](solutions/ISSUE-759.md) | Onboarding: "Configure manually" cannot pick DeepSeek | 🧪 needs platform |
-| [762](solutions/ISSUE-762.md) | Have you considered making an iOS version for mobile phones? | 📝 triage |
-| [769](solutions/ISSUE-769.md) | Plan with a Cursor subscription, and refuse until tool lockdown is proven | 📝 triage |
-| [774](solutions/ISSUE-774.md) | Resume interrupted saved routines without repeating acknowledged actions | 📝 triage |
-| [776](solutions/ISSUE-776.md) | CASK: brew install not working, attempts non-existing repository | 📝 triage |
-| [793](solutions/ISSUE-793.md) | linux: a run whose first capture sent no frame exits 0 and says nothing | 🧪 needs platform |
-| [797](solutions/ISSUE-797.md) | Windows MSI build fails when the checkout or CARGO_HOME path contains spaces | 🧪 needs platform |
-| [800](solutions/ISSUE-800.md) | macOS: let the app-managed brain use the planner selected in config.toml | 📝 triage |
-| [810](solutions/ISSUE-810.md) | the brain is not working | 📝 triage |
-| [818](solutions/ISSUE-818.md) | Compare first-click accuracy and latency on the same synthetic frames across planners | 📝 triage |
-| [820](solutions/ISSUE-820.md) | Linux GNOME Wayland: background mode never starts, the GlobalShortcuts portal says "An app id is required" | 🧪 needs platform |
-| [825](solutions/ISSUE-825.md) | Doubao Seed on Volcengine Ark for screen planning and push to talk | 📝 triage |
-| [829](solutions/ISSUE-829.md) | Use ACP agents as the planner (`acp:` provider, like `chatgpt:`) | 📝 triage |
-| [831](solutions/ISSUE-831.md) | macOS (Apple M5, 26.6.2): menu-bar popover opens in drifting position, permissions re-prompted after granting, commands never execute | 🧪 needs platform |
-| [832](solutions/ISSUE-832.md) | macOS feedback: "open XXX" fails instead of falling back to browser, and non-streaming models have high latency / low success rate | 📝 triage |
-| [833](solutions/ISSUE-833.md) | Linux AppImage starts brain but native client exits without opening GUI | 🧪 needs platform |
-| [837](solutions/ISSUE-837.md) | MCP observation and task queries can hang on an unresponsive brain control connection | 🔧 fixed here |
-| [844](solutions/ISSUE-844.md) | macOS: single-app capture stops updating after moving the window to another display | 🧪 needs platform |
-| [845](solutions/ISSUE-845.md) | macOS onboarding can get stuck on Checking after editing an API key and report a failed save as successful | 🧪 needs platform |
-| [848](solutions/ISSUE-848.md) | Linux: screen capture fails on Kali GNOME Wayland with “no frame from the compositor yet..... | 🧪 needs platform |
-| [853](solutions/ISSUE-853.md) | macOS menu-bar popover can hide the command field or push the footer off screen | 🧪 needs platform |
-| [856](solutions/ISSUE-856.md) | Benchmark report commands drop custom timing settings | ✅ already fixed |
-| [863](solutions/ISSUE-863.md) | Windows 11: Background and Private modes return off_target_window | 🧪 needs platform |
-| [865](solutions/ISSUE-865.md) | `open "Google Chrome"wait 1000` accepted as a single app name | 🔧 fixed here |
-| [875](solutions/ISSUE-875.md) | macOS feature request — show only the menu-bar icon while idle | 📝 triage |
-| [883](solutions/ISSUE-883.md) | Apple not able to verify | 📝 triage |
-| [884](solutions/ISSUE-884.md) | Add GitHub Copilot as a first-class planner provider | 📝 triage |
-| [920](solutions/ISSUE-920.md) | Windows Installer Not Working | 📝 triage |
-| [925](solutions/ISSUE-925.md) | Windows installer is not working | 📝 triage |
-| [928](solutions/ISSUE-928.md) | a refused line stops the task with only "command failed or denied" | 🔧 fixed here |
-| [929](solutions/ISSUE-929.md) | Instant commands: match common Simplified Chinese phrases | 🔧 fixed here |
-| [932](solutions/ISSUE-932.md) | Explore ChatGPT plan sign-in for Live voice through Codex WebRTC v3 | 📝 triage |
-| [939](solutions/ISSUE-939.md) | Windows Drive `type`: one-batch `KEYEVENTF_UNICODE` `SendInput` corrupts text in Win11 Notepad while returning `ok=true` | 🧪 needs platform |
-| [952](solutions/ISSUE-952.md) | Instant commands: match common Urdu and Roman Urdu phrases (scroll, browser shortcuts, click) | 📝 triage |
-| [955](solutions/ISSUE-955.md) | Benchmark comparisons treat unrecorded model frame counts as zero | 🔧 fixed here |
-| [959](solutions/ISSUE-959.md) | Discussion: plan and act while the user is still speaking (app sessions) | 📝 triage |
-| [965](solutions/ISSUE-965.md) | config: `_coerce(list[str])` preserves whitespace around commas | ✅ already fixed |
-| [967](solutions/ISSUE-967.md) | Linux Wayland (Hyprland): AppImage exits with "error: no frame from the compositor yet" after selecting full screen | 🧪 needs platform |
-| [974](solutions/ISSUE-974.md) | Brain shutdown waits for active local control requests | ✅ already fixed |
-| [980](solutions/ISSUE-980.md) | Remote provider requests keep using an unavailable proxy after settings change | 🔧 fixed here |
-| [984](solutions/ISSUE-984.md) | freefall | 📝 triage |
-| [1000](solutions/ISSUE-1000.md) | doctor reports "All good" when a local model list has no usable IDs | 🔧 fixed here |
-| [1004](solutions/ISSUE-1004.md) | Instant commands: match common Hindi and Hinglish phrases (scroll, browser shortcuts, click) | 📝 triage |
-| [1017](solutions/ISSUE-1017.md) | Continuous Mandarin input can split a single command before its negation | 📝 triage |
-| [1028](solutions/ISSUE-1028.md) | Port #298 and #322 rules to Rust safety gate (freefall-gate) | 🧪 needs platform |
-| [1029](solutions/ISSUE-1029.md) | Attribution/license issue: 0X-42/open-skydive removes "Freefall contributors" from LICENSE | 📝 triage |
-| [1048](solutions/ISSUE-1048.md) | brain prints "listening" before the bind; port clash with Docker Desktop | 🔧 fixed here |
-| [1051](solutions/ISSUE-1051.md) | macOS: planner loops on open "App" + shortcut when target window is occluded (Background) or on a secondary display (Drive) | 📝 triage |
-| [1052](solutions/ISSUE-1052.md) | a second command on the same line is silently dropped for move, drag, scroll and wait | 🔧 fixed here |
-| [1061](solutions/ISSUE-1061.md) | Windows MSI launcher (freefall.cmd): trailing backslashes corrupt --text and quote-only or blank inputs fail | 🔧 fixed here |
-| [1063](solutions/ISSUE-1063.md) | Instant commands: match common Bangla and Roman Bangla phrases | 📝 triage |
-| [1079](solutions/ISSUE-1079.md) | You can’t open the application “Freefall” because it is not responding. | 📝 triage |
-| [1084](solutions/ISSUE-1084.md) | Tor Browser and Mullvad Browser are not recognised as browsers | ✅ already fixed |
-| [1086](solutions/ISSUE-1086.md) | sitemap.xml is missing published pages | 🔧 fixed here |
-| [1090](solutions/ISSUE-1090.md) | gate.py secret scan hangs on long lines: quadratic EMAIL.finditer | 🔧 fixed here |
-| [1092](solutions/ISSUE-1092.md) | instant type: curly-quoted text never matches `_quoted` | 🔧 fixed here |
-| [1102](solutions/ISSUE-1102.md) | docs/llms.txt Pages list is missing what-leaves-your-computer and release-notes | 🔧 fixed here |
-| [1105](solutions/ISSUE-1105.md) | Cannot able to run freefall brain in CMD | 📝 triage |
-| [1112](solutions/ISSUE-1112.md) | Repo: add issue templates (bug report / feature request) encoding search-first | 🔧 fixed here |
-| [1113](solutions/ISSUE-1113.md) | doctor --ping skips the configured Vercel AI Gateway model | 🔧 fixed here |
-| [1117](solutions/ISSUE-1117.md) | please make for window and android also. | 📝 triage |
-| [1132](solutions/ISSUE-1132.md) | Check local documentation links in pytest | 📝 triage |
-| [1136](solutions/ISSUE-1136.md) | test(data_dir): fresh-home test sets HOME but Windows resolves home from USERPROFILE | 📝 triage |
-| [1142](solutions/ISSUE-1142.md) | Linux: Background mode can't press GTK buttons under a non-English locale | 📝 triage |
-| [1147](solutions/ISSUE-1147.md) | Release for Linux | ✅ already fixed |
-| [1150](solutions/ISSUE-1150.md) | Instant commands: match common Brazilian Portuguese phrases | 📝 triage |
-| [1155](solutions/ISSUE-1155.md) | Freefall v0.2.0 on Windows 11: no_target_app Error and Keyboard Input Not Working | 📝 triage |
-| [1156](solutions/ISSUE-1156.md) | macOS keeps showing Listening when microphone audio stops arriving | 📝 triage |
-| [1159](solutions/ISSUE-1159.md) | MCP status can report a stopped task as done after the brain process restarts | ✅ already fixed |
-| [1164](solutions/ISSUE-1164.md) | MCP clients cannot tell a request for user input from a completed task | ✅ already fixed |
-| [1167](solutions/ISSUE-1167.md) | Freefall.app crashes at launch on macOS 27.2 when built with Xcode's macOS 27.3 SDK (`Date >=` is missing at runtime) | 📝 triage |
-| [1182](solutions/ISSUE-1182.md) | macOS headless Live can show Listening when the client has no microphone input | 📝 triage |
-| [1185](solutions/ISSUE-1185.md) | Linux (Wayland): ScreenCast links by the portal's node id in a fresh PipeWire connection; with a webcam attached the stream links to the camera and the client reports "no frame from the compositor yet" | 🧪 needs platform |
-| [1189](solutions/ISSUE-1189.md) | Bringing the Complete Freefall Desktop Experience to Windows 🔥 | 📝 triage |
-| [1190](solutions/ISSUE-1190.md) | windows version is not even opening | 📝 triage |
-| [1202](solutions/ISSUE-1202.md) | Local Model options are very limited | 📝 triage |
-| [1207](solutions/ISSUE-1207.md) | Mic never starts: "Failed to create tap due to format mismatch" when the input device rate differs from the output (48 kHz in, 44.1 kHz out) | 🧪 needs platform |
-| [1213](solutions/ISSUE-1213.md) | Windows v0.2.0: Cannot connect to the Brain – connection refused on port 8765 | 📝 triage |
-| [1217](solutions/ISSUE-1217.md) | Every frame held with "can't check the focused field": system-wide AXFocusedApplication fails with -25204 while the front app answers | 🧪 needs platform |
-| [1220](solutions/ISSUE-1220.md) | Local AI can still send screenshots to OpenAI | ✅ already fixed |
-| [1225](solutions/ISSUE-1225.md) | Linux: 1920 px screenshots time out with local Ollama models | ✅ already fixed |
-| [1226](solutions/ISSUE-1226.md) | KeyError: 'cmd_id' kills every task on Windows with the gemini provider (0.2.0) | 📝 triage |
-| [1237](solutions/ISSUE-1237.md) | macOS: "Voice stays on this Mac: Live is off" error is misleading when an on-device speech model is selected | 🧪 needs platform |
-| [1238](solutions/ISSUE-1238.md) | Support for Intel Macs (macOS x86_64) + Developer Help Wanted | 📝 triage |
-| [1240](solutions/ISSUE-1240.md) | Freefall v0.2.0 on Windows 11: Private Mode Fails to Detect Visible Notepad Window | 🧪 needs platform |
-| [1259](solutions/ISSUE-1259.md) | Linux AppImage: no screen capture on Hyprland (Wayland DMA-BUF frames not handled) | 🧪 needs platform |
-| [1260](solutions/ISSUE-1260.md) | Windows: `freefall run --live` (Python CLI) posts macOS keycodes, mangles typed text, and confirm-gates every `type` | 🧪 needs platform |
-| [1266](solutions/ISSUE-1266.md) | Windows 11 launch exits with “Windows.Graphics.Capture is not supported here | 🧪 needs platform |
-| [1276](solutions/ISSUE-1276.md) | Add `OLLAMA_API_KEY` support: Bearer auth is implemented but not wired to the `ollama` vendor | ✅ already fixed |
-| [1281](solutions/ISSUE-1281.md) | Add Roman Urdu and Urdu Hindi code switching voice command fixtures | 📝 triage |
-| [1286](solutions/ISSUE-1286.md) | [Feature Request] Support local deployment of the decision model SingVL-S1-4B for on-premise decision-making to prevent privacy leakage | 📝 triage |
-| [1287](solutions/ISSUE-1287.md) | Explore a fine-tuned decision model for speed | 📝 triage |
-| [1292](solutions/ISSUE-1292.md) | Windows launcher: set /p splits task lines longer than 1023 characters | 🔧 fixed here |
-| [1297](solutions/ISSUE-1297.md) | macOS, Private mode on System Settings: a sidebar click does nothing in Background (reported ok), is refused in Drive (no reason shown), and the task still ends "done" | 🧪 needs platform |
-| [1307](solutions/ISSUE-1307.md) | macOS: single-app frame heartbeats stall on a quiet external display without moving the window | 🧪 needs platform |
-| [1359](solutions/ISSUE-1359.md) | Drive mode drops the app connection; Live mode talks but never acts (v0.2.0) | 🧪 needs platform |
-| [1374](solutions/ISSUE-1374.md) | A delayed Live disconnect reports an old error after a same-provider retry stops or fails | 📝 triage |
-| [1440](solutions/ISSUE-1440.md) | The published v0.2.0 Windows MSI is missing three files, so the install has no entry point | ✅ already fixed |
-| [1461](solutions/ISSUE-1461.md) | Decider: plug a local typed-decision model in over loopback HTTP (http: decider) | 📝 triage |
-| [1462](solutions/ISSUE-1462.md) | Windows 11: v0.2.0 MSI installer closes before installation completes | 📝 triage |
-| [1479](solutions/ISSUE-1479.md) | Source builds on macOS 13 (Swift 5.8 Command Line Tools) | 📝 triage |
-| [1483](solutions/ISSUE-1483.md) | A reply cut at max_tokens runs its half-written last line | ✅ already fixed |
-| [1492](solutions/ISSUE-1492.md) | Error: "Model not Found" | 📝 triage |
-| [1495](solutions/ISSUE-1495.md) | Linux Wayland (niri): link fails with "no more input formats" because the format offer has no Video:modifier; DMA-BUF frames are never read | 🧪 needs platform |
-| [1503](solutions/ISSUE-1503.md) | Lines after a rejected line in the same reply still run | 📝 triage |
-| [1508](solutions/ISSUE-1508.md) | Mac Permission | 📝 triage |
-| [1510](solutions/ISSUE-1510.md) | MCP: `freefall_observe` has no element table, and the Linux/Windows clients cannot stay connected for MCP control | 📝 triage |
-| [1526](solutions/ISSUE-1526.md) | macOS: run Parakeet v3 with Core ML (Neural Engine) instead of ONNX on the CPU | 📝 triage |
-| [1528](solutions/ISSUE-1528.md) | Feedback and Feature Suggestions for Freefall | 📝 triage |
-| [1533](solutions/ISSUE-1533.md) | ChatGPT plan: `codex login` is ignored until the brain restarts | ✅ already fixed |
-| [1546](solutions/ISSUE-1546.md) | Feature request: Support Gemini Decision 2 as a decision/pre-screening model | 📝 triage |
-| [1565](solutions/ISSUE-1565.md) | Contributor coordination: how do we avoid duplicate PRs? | 📝 triage |
-| [1573](solutions/ISSUE-1573.md) | Direct commands (`act` / MCP `freefall_act`) press Send and Confirm without asking when the decider is `local` | 📝 triage |
-| [1578](solutions/ISSUE-1578.md) | Windows Version installed but its Not in Apps? Is this Malware? Sorry i am really confused now | 📝 triage |
-| [1594](solutions/ISSUE-1594.md) | A Linux brain treats itself as macOS unless the client names a platform | 🔧 fixed here |
-| [1597](solutions/ISSUE-1597.md) | macOS: fix Swift 6 concurrency warnings in Capture.swift and SpeechModel.swift | 🧪 needs platform |
-| [1598](solutions/ISSUE-1598.md) | Custom voice and transcription engines: plug in the app you already use, plus a "give this to your agent" button | 📝 triage |
-| [1600](solutions/ISSUE-1600.md) | macOS: configure a local HTTP proxy for ChatGPT plan users | 📝 triage |
-| [1609](solutions/ISSUE-1609.md) | feat: optional outbound webhook/callback tool (as MCP client) in Live mode to wake external agents | 📝 triage |
-| [1611](solutions/ISSUE-1611.md) | bench live sends audio before capture would finish and pads a short final packet | 📝 triage |
-| [1612](solutions/ISSUE-1612.md) | macOS logs a switch to the on-device voice even when it skips fallback after a partial reply | 🧪 needs platform |
-| [1617](solutions/ISSUE-1617.md) | mac 桌面 ui 显示有问题 | 📝 triage |
-| [1620](solutions/ISSUE-1620.md) | 前排围观 | 📝 triage |
-| [1626](solutions/ISSUE-1626.md) | Windows MSI: bundled Python 3.13.17 is the last 3.13 build python.org ships for Windows | 📝 triage |
-| [1634](solutions/ISSUE-1634.md) | OpenAI Realtime Live mode sends unconditional response.create while a response may still be active | 📝 triage |
-| [1637](solutions/ISSUE-1637.md) | Brain drops the current turn's command count when the planner stream fails | 📝 triage |
-| [1642](solutions/ISSUE-1642.md) | macOS: No speech heard even if microphone is connected. | 🧪 needs platform |
-| [1654](solutions/ISSUE-1654.md) | The error popup when I run the command in CMD | 📝 triage |
-| [1661](solutions/ISSUE-1661.md) | Action-linked Evidence Selector for planner vision input | 📝 triage |
-| [1662](solutions/ISSUE-1662.md) | macOS: Drive clicks in scoped Chrome fail with "command failed or denied" | 🧪 needs platform |
-| [1663](solutions/ISSUE-1663.md) | macOS: Page Up reported twice but scoped Chrome README did not move | 🧪 needs platform |
-| [1665](solutions/ISSUE-1665.md) | Windows: can't install the MSI file | 📝 triage |
-| [1673](solutions/ISSUE-1673.md) | brain: resolve mypy type errors in src/freefall/ toward gating make ci-types | 📝 triage |
-| [1679](solutions/ISSUE-1679.md) | lagging | 📝 triage |
-| [1688](solutions/ISSUE-1688.md) | Open sky dive in rust! | 📝 triage |
-| [1712](solutions/ISSUE-1712.md) | main issue | 📝 triage |
-| [1713](solutions/ISSUE-1713.md) | v0.3.0 leak-scan flags the example path in the Windows prompt test | 🔧 fixed here |
-| [1720](solutions/ISSUE-1720.md) | Parakeet v3 download fails: pinned Hugging Face revision 36f28a2 no longer exists (404) | 🔧 fixed here |
-| [1726](solutions/ISSUE-1726.md) | macOS: element tree (ax.elements) is silently coupled to Private mode — Background-mode users get blind pixel-clicks with no signal | 📝 triage |
-| [1727](solutions/ISSUE-1727.md) | macOS: using claude: instead of anthropic: makes the app override the configured model | 🔧 fixed here |
-| [1729](solutions/ISSUE-1729.md) | Linux: --max-width 7680 can leave the brain without a frame on a 7680×2160 display | 🧪 needs platform |
-| [1731](solutions/ISSUE-1731.md) | macOS: speech fallback can send a recording that was rejected as busy | 📝 triage |
-| [1732](solutions/ISSUE-1732.md) | macOS: a second request submitted while connecting disappears from the Ask field and never runs | 🧪 needs platform |
-| [1733](solutions/ISSUE-1733.md) | Windows and Wayland: a frame queued before a click can count as a change after it | 🧪 needs platform |
-| [1734](solutions/ISSUE-1734.md) | Gemini Live skips the fallback model when the model name starts with models/ | 🔧 fixed here |
+| Issue | Status | Title |
+| --- | --- | --- |
+| [42](solutions/ISSUE-42.md) | triage | upstream #42: Windows support (terminal-first) |
+| [63](solutions/ISSUE-63.md) | triage | upstream #63: Windows and Linux: help wanted |
+| [70](solutions/ISSUE-70.md) | triage | macOS: let approved clicks run while the companion animates |
+| [71](solutions/ISSUE-71.md) | triage | Live mode: react sooner when a new target appears on screen |
+| [72](solutions/ISSUE-72.md) | triage | Benchmark screen-to-click latency and task completion in the macOS app |
+| [73](solutions/ISSUE-73.md) | triage | upstream #73: Live mode fails behind a system SOCKS proxy (python-socks missing), and the error is hidden as "Invalid event or busy session" |
+| [82](solutions/ISSUE-82.md) | triage | upstream #82: STT mis-detects the language on short French utterances, no way to force it |
+| [85](solutions/ISSUE-85.md) | triage | upstream #85: Live can run a second action at the same time, mis-reads typed words as failure, and ignores the confirmation countdown |
+| [95](solutions/ISSUE-95.md) | triage | upstream #95: Planner repeats the same actions every turn until max_turns: no repeated-step guard |
+| [96](solutions/ISSUE-96.md) | triage | upstream #96: Failed tasks always show "Task ended without verification"; model errors are never shown or logged |
+| [119](solutions/ISSUE-119.md) | triage | upstream #119: Live without a Gemini key drops the session; brain.log is wiped on each brain start; CLT-only build fails on the macOS 27 SDK |
+| [122](solutions/ISSUE-122.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [123](solutions/ISSUE-123.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [125](solutions/ISSUE-125.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [126](solutions/ISSUE-126.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [127](solutions/ISSUE-127.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [128](solutions/ISSUE-128.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [129](solutions/ISSUE-129.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [130](solutions/ISSUE-130.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [131](solutions/ISSUE-131.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [132](solutions/ISSUE-132.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [133](solutions/ISSUE-133.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [134](solutions/ISSUE-134.md) | already fixed on main |  |
+| [135](solutions/ISSUE-135.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [136](solutions/ISSUE-136.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [137](solutions/ISSUE-137.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [138](solutions/ISSUE-138.md) | already fixed on main |  |
+| [139](solutions/ISSUE-139.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [140](solutions/ISSUE-140.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [141](solutions/ISSUE-141.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [142](solutions/ISSUE-142.md) | partial on main |  |
+| [143](solutions/ISSUE-143.md) | already fixed on main |  |
+| [144](solutions/ISSUE-144.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [145](solutions/ISSUE-145.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [146](solutions/ISSUE-146.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [147](solutions/ISSUE-147.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [148](solutions/ISSUE-148.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [149](solutions/ISSUE-149.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [150](solutions/ISSUE-150.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [151](solutions/ISSUE-151.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [152](solutions/ISSUE-152.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [153](solutions/ISSUE-153.md) | already fixed on main |  |
+| [154](solutions/ISSUE-154.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [155](solutions/ISSUE-155.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [156](solutions/ISSUE-156.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [158](solutions/ISSUE-158.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [159](solutions/ISSUE-159.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [160](solutions/ISSUE-160.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [161](solutions/ISSUE-161.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [162](solutions/ISSUE-162.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [163](solutions/ISSUE-163.md) | feature request (help-wanted enhancement) — not implemented on current main |  |
+| [165](solutions/ISSUE-165.md) | partial on main |  |
+| [169](solutions/ISSUE-169.md) | triage |  |
+| [210](solutions/ISSUE-210.md) | triage | macOS: regression coverage for reply bubble crash after text submission |
+| [214](solutions/ISSUE-214.md) | needs platform | Background `type` can report ok while nothing was typed |
+| [264](solutions/ISSUE-264.md) | triage | Push-to-talk reports “invalid event or busy session” |
+| [272](solutions/ISSUE-272.md) | triage | Support offline Russian and English transcription with GigaAM v4 |
+| [282](solutions/ISSUE-282.md) | fixed on this branch | Windows: the chatgpt: provider refuses every Codex install (trust check is POSIX-only); doctor says "not found" |
+| [309](solutions/ISSUE-309.md) | already fixed | Would a short PR template and a few triage labels help with reviews? |
+| [371](solutions/ISSUE-371.md) | needs platform | Drive mode stops itself when Karabiner-Elements is running and the task switches apps |
+| [379](solutions/ISSUE-379.md) | triage | [Feature] Enable hands-free computer control with voice and gaze |
+| [420](solutions/ISSUE-420.md) | triage | Add 0G Private Computer as a provider |
+| [422](solutions/ISSUE-422.md) | already fixed | Instant commands turn right-clicks and double-clicks into single left-clicks with tabs or nonbreaking spaces |
+| [423](solutions/ISSUE-423.md) | triage | Still not so smooth onbboarding like the original skydrive and also the gemini models are not working |
+| [544](solutions/ISSUE-544.md) | triage | App not running smoothly on mac |
+| [747](solutions/ISSUE-747.md) | needs platform | Windows: Background mode UIA actions steal foreground focus while takeover is disabled |
+| [748](solutions/ISSUE-748.md) | needs platform | Windows: WinCapture caches monitor layout at startup, causing stale bounds and NoTargetWindow after display rearrangement |
+| [759](solutions/ISSUE-759.md) | needs platform | Onboarding: "Configure manually" cannot pick DeepSeek |
+| [762](solutions/ISSUE-762.md) | triage | Have you considered making an iOS version for mobile phones? |
+| [769](solutions/ISSUE-769.md) | triage | Plan with a Cursor subscription, and refuse until tool lockdown is proven |
+| [774](solutions/ISSUE-774.md) | triage | Resume interrupted saved routines without repeating acknowledged actions |
+| [776](solutions/ISSUE-776.md) | triage | CASK: brew install not working, attempts non-existing repository |
+| [793](solutions/ISSUE-793.md) | needs platform | linux: a run whose first capture sent no frame exits 0 and says nothing |
+| [797](solutions/ISSUE-797.md) | needs platform | Windows MSI build fails when the checkout or CARGO_HOME path contains spaces |
+| [800](solutions/ISSUE-800.md) | triage | macOS: let the app-managed brain use the planner selected in config.toml |
+| [810](solutions/ISSUE-810.md) | triage | the brain is not working |
+| [818](solutions/ISSUE-818.md) | triage | Compare first-click accuracy and latency on the same synthetic frames across planners |
+| [820](solutions/ISSUE-820.md) | needs platform | Linux GNOME Wayland: background mode never starts, the GlobalShortcuts portal says "An app id is required" |
+| [825](solutions/ISSUE-825.md) | triage | Doubao Seed on Volcengine Ark for screen planning and push to talk |
+| [829](solutions/ISSUE-829.md) | triage | Use ACP agents as the planner (`acp:` provider, like `chatgpt:`) |
+| [831](solutions/ISSUE-831.md) | needs platform | macOS (Apple M5, 26.6.2): menu-bar popover opens in drifting position, permissions re-prompted after granting, commands never execute |
+| [832](solutions/ISSUE-832.md) | triage | macOS feedback: "open XXX" fails instead of falling back to browser, and non-streaming models have high latency / low success rate |
+| [833](solutions/ISSUE-833.md) | needs platform | Linux AppImage starts brain but native client exits without opening GUI |
+| [837](solutions/ISSUE-837.md) | fixed on this branch | MCP observation and task queries can hang on an unresponsive brain control connection |
+| [844](solutions/ISSUE-844.md) | needs platform | macOS: single-app capture stops updating after moving the window to another display |
+| [845](solutions/ISSUE-845.md) | needs platform | macOS onboarding can get stuck on Checking after editing an API key and report a failed save as successful |
+| [848](solutions/ISSUE-848.md) | needs platform | Linux: screen capture fails on Kali GNOME Wayland with “no frame from the compositor yet..... |
+| [853](solutions/ISSUE-853.md) | needs platform | macOS menu-bar popover can hide the command field or push the footer off screen |
+| [856](solutions/ISSUE-856.md) | already fixed on main | Benchmark report commands drop custom timing settings |
+| [863](solutions/ISSUE-863.md) | needs platform | Windows 11: Background and Private modes return off_target_window |
+| [865](solutions/ISSUE-865.md) | fixed on this branch | `open "Google Chrome"wait 1000` accepted as a single app name |
+| [875](solutions/ISSUE-875.md) | triage | macOS feature request — show only the menu-bar icon while idle |
+| [883](solutions/ISSUE-883.md) | triage | Apple not able to verify |
+| [884](solutions/ISSUE-884.md) | triage | Add GitHub Copilot as a first-class planner provider |
+| [920](solutions/ISSUE-920.md) | triage | Windows Installer Not Working |
+| [925](solutions/ISSUE-925.md) | triage | Windows installer is not working |
+| [928](solutions/ISSUE-928.md) | fixed on this branch | a refused line stops the task with only "command failed or denied" |
+| [929](solutions/ISSUE-929.md) | fixed on this branch | Instant commands: match common Simplified Chinese phrases |
+| [932](solutions/ISSUE-932.md) | triage | Explore ChatGPT plan sign-in for Live voice through Codex WebRTC v3 |
+| [939](solutions/ISSUE-939.md) | needs platform | Windows Drive `type`: one-batch `KEYEVENTF_UNICODE` `SendInput` corrupts text in Win11 Notepad while returning `ok=true` |
+| [952](solutions/ISSUE-952.md) | triage | Instant commands: match common Urdu and Roman Urdu phrases (scroll, browser shortcuts, click) |
+| [955](solutions/ISSUE-955.md) | fixed on this branch | Benchmark comparisons treat unrecorded model frame counts as zero |
+| [959](solutions/ISSUE-959.md) | triage | Discussion: plan and act while the user is still speaking (app sessions) |
+| [965](solutions/ISSUE-965.md) | already fixed on main | config: `_coerce(list[str])` preserves whitespace around commas |
+| [967](solutions/ISSUE-967.md) | needs platform | Linux Wayland (Hyprland): AppImage exits with "error: no frame from the compositor yet" after selecting full screen |
+| [974](solutions/ISSUE-974.md) | already fixed on main | Brain shutdown waits for active local control requests |
+| [980](solutions/ISSUE-980.md) | fixed on this branch | Remote provider requests keep using an unavailable proxy after settings change |
+| [984](solutions/ISSUE-984.md) | triage | freefall |
+| [1000](solutions/ISSUE-1000.md) | fixed on this branch | doctor reports "All good" when a local model list has no usable IDs |
+| [1004](solutions/ISSUE-1004.md) | triage | Instant commands: match common Hindi and Hinglish phrases (scroll, browser shortcuts, click) |
+| [1017](solutions/ISSUE-1017.md) | triage | Continuous Mandarin input can split a single command before its negation |
+| [1028](solutions/ISSUE-1028.md) | needs platform | Port #298 and #322 rules to Rust safety gate (freefall-gate) |
+| [1029](solutions/ISSUE-1029.md) | triage | Attribution/license issue: 0X-42/open-skydive removes "Freefall contributors" from LICENSE |
+| [1048](solutions/ISSUE-1048.md) | partially fixed on this branch | brain prints "listening" before the bind; port clash with Docker Desktop |
+| [1051](solutions/ISSUE-1051.md) | triage | macOS: planner loops on open "App" + shortcut when target window is occluded (Background) or on a secondary display (Drive) |
+| [1052](solutions/ISSUE-1052.md) | fixed on this branch | a second command on the same line is silently dropped for move, drag, scroll and wait |
+| [1061](solutions/ISSUE-1061.md) | fixed on this branch | Windows MSI launcher (freefall.cmd): trailing backslashes corrupt --text and quote-only or blank inputs fail |
+| [1063](solutions/ISSUE-1063.md) | triage — claimed by a contributor, waiting for their PR | Instant commands: match common Bangla and Roman Bangla phrases |
+| [1079](solutions/ISSUE-1079.md) | triage | You can’t open the application “Freefall” because it is not responding. |
+| [1084](solutions/ISSUE-1084.md) | already fixed on main | Tor Browser and Mullvad Browser are not recognised as browsers |
+| [1086](solutions/ISSUE-1086.md) | fixed on this branch | sitemap.xml is missing published pages |
+| [1090](solutions/ISSUE-1090.md) | fixed on this fork | gate.py secret scan hangs on long lines: quadratic EMAIL.finditer |
+| [1092](solutions/ISSUE-1092.md) | fixed on this branch | instant type: curly-quoted text never matches `_quoted` |
+| [1102](solutions/ISSUE-1102.md) | fixed on this branch | docs/llms.txt Pages list is missing what-leaves-your-computer and release-notes |
+| [1105](solutions/ISSUE-1105.md) | triage | Cannot able to run freefall brain in CMD |
+| [1112](solutions/ISSUE-1112.md) | fixed on this branch | Repo: add issue templates (bug report / feature request) encoding search-first |
+| [1113](solutions/ISSUE-1113.md) | fixed on this branch | doctor --ping skips the configured Vercel AI Gateway model |
+| [1117](solutions/ISSUE-1117.md) | triage | please make for window and android also. |
+| [1132](solutions/ISSUE-1132.md) | triage — contributor claimed the test, page content belongs to the docs PRs | Check local documentation links in pytest |
+| [1136](solutions/ISSUE-1136.md) | triage — contributor has the fix ready, waiting for their PR | test(data_dir): fresh-home test sets HOME but Windows resolves home from USERPROFILE |
+| [1142](solutions/ISSUE-1142.md) | unfixed — Rust client fix, needs a Rust toolchain to verify | Linux: Background mode can't press GTK buttons under a non-English locale |
+| [1147](solutions/ISSUE-1147.md) | already done (reply-only) | Release for Linux |
+| [1150](solutions/ISSUE-1150.md) | triage — contributor asked to take it, waiting for maintainer reply | Instant commands: match common Brazilian Portuguese phrases |
+| [1155](solutions/ISSUE-1155.md) | triage | Freefall v0.2.0 on Windows 11: no_target_app Error and Keyboard Input Not Working |
+| [1156](solutions/ISSUE-1156.md) | triage | macOS keeps showing Listening when microphone audio stops arriving |
+| [1159](solutions/ISSUE-1159.md) | already fixed on main | MCP status can report a stopped task as done after the brain process restarts |
+| [1164](solutions/ISSUE-1164.md) | already fixed on main | MCP clients cannot tell a request for user input from a completed task |
+| [1167](solutions/ISSUE-1167.md) | triage | Freefall.app crashes at launch on macOS 27.2 when built with Xcode's macOS 27.3 SDK (`Date >=` is missing at runtime) |
+| [1182](solutions/ISSUE-1182.md) | triage | macOS headless Live can show Listening when the client has no microphone input |
+| [1185](solutions/ISSUE-1185.md) | needs platform | Linux (Wayland): ScreenCast links by the portal's node id in a fresh PipeWire connection; with a webcam attached the stream links to the camera and the client reports "no frame from the compositor yet" |
+| [1189](solutions/ISSUE-1189.md) | triage | Bringing the Complete Freefall Desktop Experience to Windows 🔥 |
+| [1190](solutions/ISSUE-1190.md) | triage | windows version is not even opening |
+| [1202](solutions/ISSUE-1202.md) | triage | Local Model options are very limited |
+| [1207](solutions/ISSUE-1207.md) | needs platform | Mic never starts: "Failed to create tap due to format mismatch" when the input device rate differs from the output (48 kHz in, 44.1 kHz out) |
+| [1213](solutions/ISSUE-1213.md) | triage | Windows v0.2.0: Cannot connect to the Brain – connection refused on port 8765 |
+| [1217](solutions/ISSUE-1217.md) | needs platform | Every frame held with "can't check the focused field": system-wide AXFocusedApplication fails with -25204 while the front app answers |
+| [1220](solutions/ISSUE-1220.md) | already fixed | Local AI can still send screenshots to OpenAI |
+| [1225](solutions/ISSUE-1225.md) | already fixed | Linux: 1920 px screenshots time out with local Ollama models |
+| [1226](solutions/ISSUE-1226.md) | triage | KeyError: 'cmd_id' kills every task on Windows with the gemini provider (0.2.0) |
+| [1237](solutions/ISSUE-1237.md) | needs platform | macOS: "Voice stays on this Mac: Live is off" error is misleading when an on-device speech model is selected |
+| [1238](solutions/ISSUE-1238.md) | triage | Support for Intel Macs (macOS x86_64) + Developer Help Wanted |
+| [1240](solutions/ISSUE-1240.md) | needs platform | Freefall v0.2.0 on Windows 11: Private Mode Fails to Detect Visible Notepad Window |
+| [1259](solutions/ISSUE-1259.md) | needs platform | Linux AppImage: no screen capture on Hyprland (Wayland DMA-BUF frames not handled) |
+| [1260](solutions/ISSUE-1260.md) | needs platform | Windows: `freefall run --live` (Python CLI) posts macOS keycodes, mangles typed text, and confirm-gates every `type` |
+| [1266](solutions/ISSUE-1266.md) | needs platform | Windows 11 launch exits with “Windows.Graphics.Capture is not supported here |
+| [1276](solutions/ISSUE-1276.md) | already fixed | Add `OLLAMA_API_KEY` support: Bearer auth is implemented but not wired to the `ollama` vendor |
+| [1281](solutions/ISSUE-1281.md) | triage | Add Roman Urdu and Urdu Hindi code switching voice command fixtures |
+| [1286](solutions/ISSUE-1286.md) | triage | [Feature Request] Support local deployment of the decision model SingVL-S1-4B for on-premise decision-making to prevent privacy leakage |
+| [1287](solutions/ISSUE-1287.md) | triage | Explore a fine-tuned decision model for speed |
+| [1292](solutions/ISSUE-1292.md) | fixed on this branch | Windows launcher: set /p splits task lines longer than 1023 characters |
+| [1297](solutions/ISSUE-1297.md) | needs platform | macOS, Private mode on System Settings: a sidebar click does nothing in Background (reported ok), is refused in Drive (no reason shown), and the task still ends "done" |
+| [1307](solutions/ISSUE-1307.md) | needs platform | macOS: single-app frame heartbeats stall on a quiet external display without moving the window |
+| [1359](solutions/ISSUE-1359.md) | needs platform | Drive mode drops the app connection; Live mode talks but never acts (v0.2.0) |
+| [1374](solutions/ISSUE-1374.md) | triage | A delayed Live disconnect reports an old error after a same-provider retry stops or fails |
+| [1440](solutions/ISSUE-1440.md) | already fixed | The published v0.2.0 Windows MSI is missing three files, so the install has no entry point |
+| [1461](solutions/ISSUE-1461.md) | triage | Decider: plug a local typed-decision model in over loopback HTTP (http: decider) |
+| [1462](solutions/ISSUE-1462.md) | triage | Windows 11: v0.2.0 MSI installer closes before installation completes |
+| [1479](solutions/ISSUE-1479.md) | triage | Source builds on macOS 13 (Swift 5.8 Command Line Tools) |
+| [1483](solutions/ISSUE-1483.md) | already fixed | A reply cut at max_tokens runs its half-written last line |
+| [1492](solutions/ISSUE-1492.md) | triage | Error: "Model not Found" |
+| [1495](solutions/ISSUE-1495.md) | needs platform | Linux Wayland (niri): link fails with "no more input formats" because the format offer has no Video:modifier; DMA-BUF frames are never read |
+| [1503](solutions/ISSUE-1503.md) | triage | Lines after a rejected line in the same reply still run |
+| [1508](solutions/ISSUE-1508.md) | triage | Mac Permission |
+| [1510](solutions/ISSUE-1510.md) | triage | MCP: `freefall_observe` has no element table, and the Linux/Windows clients cannot stay connected for MCP control |
+| [1526](solutions/ISSUE-1526.md) | triage | macOS: run Parakeet v3 with Core ML (Neural Engine) instead of ONNX on the CPU |
+| [1528](solutions/ISSUE-1528.md) | triage | Feedback and Feature Suggestions for Freefall |
+| [1533](solutions/ISSUE-1533.md) | already fixed | ChatGPT plan: `codex login` is ignored until the brain restarts |
+| [1546](solutions/ISSUE-1546.md) | triage | Feature request: Support Gemini Decision 2 as a decision/pre-screening model |
+| [1565](solutions/ISSUE-1565.md) | triage | Contributor coordination: how do we avoid duplicate PRs? |
+| [1573](solutions/ISSUE-1573.md) | triage | Direct commands (`act` / MCP `freefall_act`) press Send and Confirm without asking when the decider is `local` |
+| [1578](solutions/ISSUE-1578.md) | triage | Windows Version installed but its Not in Apps? Is this Malware? Sorry i am really confused now |
+| [1594](solutions/ISSUE-1594.md) | fixed on this branch | A Linux brain treats itself as macOS unless the client names a platform |
+| [1597](solutions/ISSUE-1597.md) | needs platform | macOS: fix Swift 6 concurrency warnings in Capture.swift and SpeechModel.swift |
+| [1598](solutions/ISSUE-1598.md) | triage | Custom voice and transcription engines: plug in the app you already use, plus a "give this to your agent" button |
+| [1600](solutions/ISSUE-1600.md) | triage | macOS: configure a local HTTP proxy for ChatGPT plan users |
+| [1609](solutions/ISSUE-1609.md) | triage | feat: optional outbound webhook/callback tool (as MCP client) in Live mode to wake external agents |
+| [1611](solutions/ISSUE-1611.md) | triage | bench live sends audio before capture would finish and pads a short final packet |
+| [1612](solutions/ISSUE-1612.md) | needs platform | macOS logs a switch to the on-device voice even when it skips fallback after a partial reply |
+| [1617](solutions/ISSUE-1617.md) | triage | mac 桌面 ui 显示有问题 |
+| [1620](solutions/ISSUE-1620.md) | triage | 前排围观 |
+| [1626](solutions/ISSUE-1626.md) | triage | Windows MSI: bundled Python 3.13.17 is the last 3.13 build python.org ships for Windows |
+| [1634](solutions/ISSUE-1634.md) | triage | OpenAI Realtime Live mode sends unconditional response.create while a response may still be active |
+| [1637](solutions/ISSUE-1637.md) | triage | Brain drops the current turn's command count when the planner stream fails |
+| [1642](solutions/ISSUE-1642.md) | needs platform | macOS: No speech heard even if microphone is connected. |
+| [1654](solutions/ISSUE-1654.md) | triage | The error popup when I run the command in CMD |
+| [1661](solutions/ISSUE-1661.md) | triage | Action-linked Evidence Selector for planner vision input |
+| [1662](solutions/ISSUE-1662.md) | needs platform | macOS: Drive clicks in scoped Chrome fail with "command failed or denied" |
+| [1663](solutions/ISSUE-1663.md) | needs platform | macOS: Page Up reported twice but scoped Chrome README did not move |
+| [1665](solutions/ISSUE-1665.md) | triage | Windows: can't install the MSI file |
+| [1673](solutions/ISSUE-1673.md) | triage | brain: resolve mypy type errors in src/freefall/ toward gating make ci-types |
+| [1679](solutions/ISSUE-1679.md) | triage | lagging |
+| [1688](solutions/ISSUE-1688.md) | triage | Open sky dive in rust! |
+| [1712](solutions/ISSUE-1712.md) | triage | main issue |
+| [1713](solutions/ISSUE-1713.md) | fixed on this branch | v0.3.0 leak-scan flags the example path in the Windows prompt test |
+| [1720](solutions/ISSUE-1720.md) | fixed on this branch | Parakeet v3 download fails: pinned Hugging Face revision 36f28a2 no longer exists (404) |
+| [1726](solutions/ISSUE-1726.md) | triage | macOS: element tree (ax.elements) is silently coupled to Private mode — Background-mode users get blind pixel-clicks with no signal |
+| [1727](solutions/ISSUE-1727.md) | fixed on this branch | macOS: using claude: instead of anthropic: makes the app override the configured model |
+| [1729](solutions/ISSUE-1729.md) | needs platform | Linux: --max-width 7680 can leave the brain without a frame on a 7680×2160 display |
+| [1731](solutions/ISSUE-1731.md) | triage | macOS: speech fallback can send a recording that was rejected as busy |
+| [1732](solutions/ISSUE-1732.md) | needs platform | macOS: a second request submitted while connecting disappears from the Ask field and never runs |
+| [1733](solutions/ISSUE-1733.md) | needs platform | Windows and Wayland: a frame queued before a click can count as a change after it |
+| [1734](solutions/ISSUE-1734.md) | fixed on this branch | Gemini Live skips the fallback model when the model name starts with models/ |
+| [1758](solutions/ISSUE-1758.md) | fixed on this branch | A mistyped true/false environment variable silently turns the option off |
+| [1760](solutions/ISSUE-1760.md) | fixed on this branch | tasks.sqlite is world-readable, and the data folder can start out as 0755 |
+| [1763](solutions/ISSUE-1763.md) | fixed on this branch | A second command on the same line is silently dropped, or typed as text |
+| [1765](solutions/ISSUE-1765.md) | triage | Typing a Windows path turns `\n` and `\t` into Return and Tab |
+| [1768](solutions/ISSUE-1768.md) | fixed on this branch | Curly quotes in typed text are turned into straight quotes |
+| [1774](solutions/ISSUE-1774.md) | needs platform | Talk shortcut goes back to ⌃Space after a relaunch when ⌃Space switches input sources |
+| [1775](solutions/ISSUE-1775.md) | triage | Don't publish a tag release while CI on the tagged commit is red (v0.3.0 went out with 10 failing tests) |
+| [1776](solutions/ISSUE-1776.md) | triage | install.sh verifies a checksum fetched from the same release, then strips Gatekeeper quarantine |
+| [1778](solutions/ISSUE-1778.md) | fixed on this branch | Disclosure and consent treat gemini-decision and gemini-duplex as unknown vendors instead of Google |
+| [1783](solutions/ISSUE-1783.md) | needs platform | Windows v0.3.0: GraphicsCaptureSession.IsSupported fails with 0x80070005 (Access Denied) |
+| [1789](solutions/ISSUE-1789.md) | triage | Planner retries the same turn twice when a parse error comes back as HTTP 500 |
+| [1791](solutions/ISSUE-1791.md) | fixed on this branch | write_wav truncates an existing recording when the PCM byte rate overflows |
+| [1795](solutions/ISSUE-1795.md) | triage | Proposal: remove the separate decider model from the default loop |
+| [1796](solutions/ISSUE-1796.md) | triage | Question: Should Python release_all report failed input releases? |
+| [1797](solutions/ISSUE-1797.md) | triage | Windows Defender safety gate misses quoted service names, sc server targets, and service display names |
+| [1799](solutions/ISSUE-1799.md) | triage | Gemini Live Interactions backend ignores interaction.requires_reconnection and leaves step.start tool arguments unparsed |
+| [1804](solutions/ISSUE-1804.md) | needs platform | macOS: confirmation pill overflows on long summaries and clicking Now can trigger takeover (Paused) |
+| [1806](solutions/ISSUE-1806.md) | triage | macOS first launch can pick gemma3:1b over gemma3:4b for screen tasks |
+| [1807](solutions/ISSUE-1807.md) | triage | Gemini Live drops the start of the user’s caption when the last chunk arrives |
+| [1808](solutions/ISSUE-1808.md) | triage | freefall replay prints a blank error even when the log has the failure reason |
+| [1812](solutions/ISSUE-1812.md) | triage | macOS push to talk: ignore an on-device transcript that finishes after Stop |
+| [1826](solutions/ISSUE-1826.md) | triage | Windows v0.3.0: Start menu entry fails with exit code 1073751882 because Smart App Control blocks the unsigned freefall-windows.exe |
+| [1834](solutions/ISSUE-1834.md) | needs platform | Windows CLI live: answering the terminal confirmation moves focus to the terminal, so the confirmed `type` lands there, and the run still ends "done" |
+| [1838](solutions/ISSUE-1838.md) | fixed on this branch | doctor: 0.5s probe timeout falsely reports Ollama as not running on large model libraries (+ Windows localhost IPv6 delay) |
+| [1851](solutions/ISSUE-1851.md) | triage | Wo |
