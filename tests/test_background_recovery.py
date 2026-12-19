@@ -23,7 +23,7 @@ from freefall.providers.fake import FakeProvider
 from freefall.server.dispatch import CLIPBOARD_NOTICE, MAX_RECOVERIES, RECOVERY_HINTS, recoverable
 from freefall.server.session import HISTORY_END, HISTORY_START, HISTORY_TTL_S, history_hint
 from brain_host import as_brain_host
-from test_server import ack, client, send, until
+from test_server import ack, client, frame, send, until
 
 import base64
 from io import BytesIO
@@ -479,3 +479,84 @@ def test_the_linux_background_hint_only_promises_element_commands():
     from freefall.platforms import local_platform
 
     assert background_hint(None) == background_hint(local_platform())
+
+
+@pytest.mark.parametrize(
+    ("error", "key"),
+    [
+        ("uia: act: 0x80131509 The element is gone", "uia"),
+        ("bad_command: element takes no text", "bad_command"),
+    ],
+)
+def test_app_side_refusal_is_feedback_not_a_stop(monkeypatch, error, key):
+    """#2399: the app itself rejecting a line (accessibility layer refused the
+    action, the element list moved under the cursor) used to stop the task.
+    It now reaches the planner as bounded recovery, with what to do instead."""
+    as_brain_host(monkeypatch, "macos")
+    seen = []
+    planner(monkeypatch, [["click 10 10"], ['done "clicked"']], seen)
+
+    async def run():
+        async with client("background", platform="macos") as (ws, s):
+            s.cfg.provider = "openrouter:test/planner"
+            await send(ws, "input.text.append", text="click the save button")
+            first = (await until(ws, "computer.commands"))["cmds"][0]
+            await refuse(ws, first, error)
+            last = (await until(ws, "computer.commands"))["cmds"][0]
+            assert last["line"] == 'done "clicked"'
+            await ack(ws, last)
+            await until(ws, "task.updated", state="done")
+            assert not s.stopped
+
+    asyncio.run(run())
+    feedback = seen[1][1]
+    assert f"click 10 10 did not run ({key})" in feedback
+    assert RECOVERY_HINTS[key] in feedback
+
+
+def test_stale_target_is_feedback_with_the_new_list(monkeypatch):
+    """#2399: a stale element is not the end of the task. The planner is told
+    the app changed and to use the next turn's element list; only a screen
+    that never redraws still stops with 'no fresh frame'."""
+    as_brain_host(monkeypatch, "macos")
+    seen = []
+    planner(monkeypatch, [["click 10 10"], ['done "clicked"']], seen)
+
+    async def run():
+        async with client("background", platform="macos") as (ws, s):
+            s.cfg.provider = "openrouter:test/planner"
+            await send(ws, "input.text.append", text="click the save button")
+            first = (await until(ws, "computer.commands"))["cmds"][0]
+            await ws.send(frame(18, "red"))  # the app redrew: the new frame carries the new list
+            await refuse(ws, first, "stale_target")
+            last = (await until(ws, "computer.commands"))["cmds"][0]
+            assert last["line"] == 'done "clicked"'
+            await ack(ws, last)
+            await until(ws, "task.updated", state="done")
+            assert not s.stopped
+
+    asyncio.run(run())
+    feedback = seen[1][1]
+    assert "click 10 10 did not run (stale_target)" in feedback
+    assert "use the next turn's element list" in feedback
+
+
+def test_stale_target_recovery_uses_the_shared_budget(monkeypatch):
+    """The budget that keeps a refusal from looping forever counts stale
+    recoveries too: MAX_RECOVERIES stale clicks in a row stop the task."""
+    as_brain_host(monkeypatch, "macos")
+    seen = []
+    planner(monkeypatch, [["click 10 10"], ["click 20 20"], ["click 30 30"]], seen)
+
+    async def run():
+        async with client("background", platform="macos") as (ws, s):
+            s.cfg.provider = "openrouter:test/planner"
+            await send(ws, "input.text.append", text="click the save button")
+            for seq in (18, 19, 20):
+                c = (await until(ws, "computer.commands"))["cmds"][0]
+                await ws.send(frame(seq, "red"))
+                await refuse(ws, c, "stale_target")
+            await until(ws, "task.updated", state="stopped")
+
+    asyncio.run(run())
+    assert len(seen) == MAX_RECOVERIES + 1, "one turn per recovery, then the stop"
