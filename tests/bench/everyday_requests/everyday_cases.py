@@ -80,6 +80,9 @@ def calculator_sum(m: FakeMac, o: Outcome) -> str | None:
         None if "Calculator" in m.running else "Calculator never opened",
         None if not m.typed.get("Finder") else f"typed into Finder: {m.typed['Finder']!r}",
         None if m.calc_display == "4" else f"Calculator shows {m.calc_display!r}",
+        # A display with a pending expression is not an answer: typing `2+4`
+        # shows 4 while the result is still 6 away (public #2315).
+        None if not m.calc_input else f"pending input: {m.calc_input!r}",
         None if m.opens.count("Calculator") == 1 else f"opened Calculator {m.opens.count('Calculator')} times",
         _done(o),
     )

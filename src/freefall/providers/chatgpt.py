@@ -442,6 +442,10 @@ def _run(argv: list[str], timeout: float = 15) -> subprocess.CompletedProcess | 
             argv,
             capture_output=True,
             text=True,
+            # Codex prints UTF-8; text=True would decode with the Windows
+            # locale (GBK on a Chinese box, public #1373/#2334).
+            encoding="utf-8",
+            errors="replace",
             timeout=timeout,
             stdin=subprocess.DEVNULL,
             env=child_env(argv[0]),

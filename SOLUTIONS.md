@@ -311,3 +311,41 @@ commit), needs a platform we do not have, or triage with the next step.
 | [2200](solutions/ISSUE-2200.md) | fixed | ISSUE-2200: Warnings-as-errors run fails: unclosed `sqlite3.Connection` in `test_mcp_task_outcome` |
 | [2206](solutions/ISSUE-2206.md) | fixed | ISSUE-2206: [bug] README: roadmap is outdated |
 | [2210](solutions/ISSUE-2210.md) | needs-info | ISSUE-2210: Can't open Freefall after installing |
+| [2231](solutions/ISSUE-2231.md) | triage | Option to change delay between typed characters, add recommended superhuman but safe option |
+| [2234](solutions/ISSUE-2234.md) | triage | Option to force background mode to bring recognized terminal apps to the front and refuse input unless the terminal is frontmost with an on-screen window |
+| [2251](solutions/ISSUE-2251.md) | fixed on this fork | Gemini Computer Use: magnitude_in_pixels is rescaled as if it were a 0-999 value |
+| [2252](solutions/ISSUE-2252.md) | triage | Fast path: a camelCase element name hides both the risk words and the sensitive field words |
+| [2253](solutions/ISSUE-2253.md) | fixed on this fork | test_gate_backtracking: the 10 ms absolute cap fails on commodity hardware while every linearity check passes |
+| [2268](solutions/ISSUE-2268.md) | fixed on this fork | run_task(mode=...) changes the session mode permanently, with no idle check and nothing told to the app |
+| [2269](solutions/ISSUE-2269.md) | already fixed on main | A Linux `freefall run` is gated and planned as macOS, so ctrl+w and ctrl+q are allowed without a confirmation |
+| [2273](solutions/ISSUE-2273.md) | triage | Shift+Delete is confirmed only when the brain itself runs on Windows, not when the session is Windows |
+| [2274](solutions/ISSUE-2274.md) | needs a platform | ax.query honours the brain's `app` in a session without a target, which its own comment and the schema both say it does not |
+| [2275](solutions/ISSUE-2275.md) | needs a platform | The brain's owner token stays readable in its environment block after take_owner_token pops it |
+| [2279](solutions/ISSUE-2279.md) | triage | Consider adding more collaborators to help review PRs |
+| [2280](solutions/ISSUE-2280.md) | fixed on this fork | test_acting_lock: on Windows the lock is released a moment after the holder dies, not at once, so a clean checkout fails |
+| [2283](solutions/ISSUE-2283.md) | triage | The everyday requests bench loses a different case most runs on Windows, so the default suite is red about half the time |
+| [2285](solutions/ISSUE-2285.md) | needs a platform | macOS: Freefall.app crashes (SIGSEGV in CoreAudio IO thread) in MicStreamer.stop() when the talk key is released |
+| [2286](solutions/ISSUE-2286.md) | fixed on this fork | Separate brain can hide a remote self-hosted endpoint from disclosure and consent |
+| [2288](solutions/ISSUE-2288.md) | needs info | MCP Drive unavailable and Background typing denied with foreground TextEdit (macOS) |
+| [2290](solutions/ISSUE-2290.md) | fixed on this fork | The confirmation floor covers send, delete and pay but not credentials, though its own comment says it does |
+| [2291](solutions/ISSUE-2291.md) | needs info | Freefall v0.3.0: Return/Enter blocked by safety gate in Drive and Background modes |
+| [2294](solutions/ISSUE-2294.md) | triage | macOS 0.3.0: Background mode failed 5 of 5 simple tasks with claude-haiku-5-5 (Calculator, TextEdit) |
+| [2297](solutions/ISSUE-2297.md) | needs a platform | [Linux/Wayland] Background mode fails on Hyprland: An app id is required |
+| [2298](solutions/ISSUE-2298.md) | triage | Change gate: a control-sized change is never reported, so a click that worked is fed back as doing nothing |
+| [2301](solutions/ISSUE-2301.md) | triage | A carriage return in a planner line rewrites the confirmation prompt the user reads |
+| [2311](solutions/ISSUE-2311.md) | fixed on this fork | Close the temporary timing log in the doctor data-folder test |
+| [2315](solutions/ISSUE-2315.md) | fixed on this fork | Everyday requests can score an unfinished calculation as correct |
+| [2321](solutions/ISSUE-2321.md) | fixed on this fork | serve --only-named-hosted: a downloaded speech model is used only as a silent fallback |
+| [2323](solutions/ISSUE-2323.md) | triage | RFC: Opt in to confirmation when the configured risk decider is unavailable |
+| [2328](solutions/ISSUE-2328.md) | needs info | Drive click/focus failure on macOS |
+| [2331](solutions/ISSUE-2331.md) | needs info | Not opening |
+| [2333](solutions/ISSUE-2333.md) | fixed on this fork | EnergyVAD can count a 60 ms tone as 90 ms of speech depending on PCM chunk boundaries |
+| [2334](solutions/ISSUE-2334.md) | fixed on this fork | Text I/O without encoding= fails on a non-UTF-8 Windows locale (GBK): inventory |
+| [2342](solutions/ISSUE-2342.md) | triage | Read-only event stream for local programs (captions, overlays, avatars) |
+| [2343](solutions/ISSUE-2343.md) | triage | Notes for every app: per-app notes that apply in any app |
+| [2344](solutions/ISSUE-2344.md) | needs a platform | Speak replies with the Default voice is silent for a reply in another language than the Mac's |
+| [2350](solutions/ISSUE-2350.md) | needs a platform | macOS: no way back from "Stopped" after Esc twice except talking or typing a request |
+| [2351](solutions/ISSUE-2351.md) | needs a platform | macOS: screen picture stays frozen after locking and unlocking the Mac |
+| [2353](solutions/ISSUE-2353.md) | triage | Linux preview: local model (Ollama) times out on non-instant commands; no GUI/app visible |
+| [2357](solutions/ISSUE-2357.md) | needs a platform | Windows MSI installer has no option to choose the installation directory |
+| [2361](solutions/ISSUE-2361.md) | needs info | open |

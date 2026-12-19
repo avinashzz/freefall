@@ -175,22 +175,22 @@ def test_grid_denormalize_points_and_bounds():
         (
             "scroll",
             {"x": 500, "y": 500, "direction": "down", "magnitude_in_pixels": 300},
-            ["scroll 640 400 0 240"],
+            ["scroll 640 400 0 300"],
         ),
         (
             "scroll",
             {"x": 500, "y": 500, "direction": "up", "magnitude_in_pixels": 250},
-            ["scroll 640 400 0 -200"],
+            ["scroll 640 400 0 -250"],
         ),
         (
             "scroll",
             {"x": 500, "y": 500, "direction": "right", "magnitude_in_pixels": 250},
-            ["scroll 640 400 320 0"],
+            ["scroll 640 400 250 0"],
         ),
         (
             "scroll",
             {"x": 500, "y": 500, "direction": "left", "magnitude_in_pixels": 250},
-            ["scroll 640 400 -320 0"],
+            ["scroll 640 400 -250 0"],
         ),
         (
             "scroll_document",

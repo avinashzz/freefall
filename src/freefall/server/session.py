@@ -279,6 +279,7 @@ class Session:
         # id is never reused after a reconnect (public #1039).
         self.tasks = TaskStore(next_id=task_ids)
         self.mode = "dry-run"
+        self._mode_restore = None  # per-task mode= override to undo at task end
         self.modes = {"dry-run"}
         self.consent = False
         self._publish_lock = asyncio.Lock()
@@ -498,6 +499,7 @@ class Session:
         self.platform = platform
         if data.get("app_notes") is False:
             self.app_notes = False
+        ep = self.model_endpoint()
         await self.emit(
             "session.created",
             session=self.id,
@@ -510,6 +512,7 @@ class Session:
             # Speech-to-text runs on this Mac (whisper-local): the app says
             # "your voice stays on this Mac" only when its brain reports this.
             voice_local=voice_stays_local(self.cfg),
+            **({"endpoint": ep} if ep else {}),
             **({"routines": True} if "routines" in self.capabilities else {}),
             **({"owner_proof": self.owner_proof} if self.owner_proof else {}),
         )
@@ -1078,6 +1081,41 @@ class Session:
         self._history = [h for h in self._history if h[1] == self.mode and now - h[0] <= HISTORY_TTL_S]
         return [(q, a, user) for _, _, q, a, user in self._history]
 
+    def model_endpoint(self) -> str:
+        """The URL this brain sends screen and text to when it is not on this
+        machine: a remote self-hosted endpoint must reach the app's consent
+        and disclosure, or it would pass as local (public #2286). Loopback
+        stays unreported — it is this machine."""
+        from urllib.parse import urlsplit
+
+        from ..config import split_spec
+
+        vendor, _ = split_spec(self.cfg.provider)
+        if not vendor:
+            return ""
+        try:
+            url = self.cfg.base_url(vendor)
+        except Exception:
+            return ""
+        host = (urlsplit(url).hostname or "").lower()
+        if not host or host == "localhost":
+            return ""
+        try:
+            import ipaddress
+
+            if ipaddress.ip_address(host).is_loopback:
+                return ""
+        except ValueError:
+            pass  # a name, not an address: remote until proven otherwise
+        return url
+
+    def _end_mode_override(self) -> None:
+        """A run_task/start_instant `mode=` override covers one task (public
+        #2268): the session's own mode comes back when the task ends, so the
+        # next call with mode left empty does not inherit it."""
+        if self._mode_restore is not None:
+            self.mode, self._mode_restore = self._mode_restore, None
+
     def remember(self, t, outcome):
         """Keep a finished acting task for follow-ups, only while Memory is on."""
         if not self.memory:
@@ -1144,10 +1182,13 @@ class Session:
             raise DryRunOnly()
         previous = self.mode
         self.mode = mode or self.mode
+        if mode:
+            self._mode_restore = previous
         try:
             b = self.brain(provider, decider, planning=True, model=NoModel() if routine else None)
         except Exception:
             self.mode = previous
+            self._mode_restore = None
             raise
         t = self.tasks.activate(key) if key else self.tasks.add(text, activate=True)
         if self.telemetry:
@@ -1236,6 +1277,7 @@ class Session:
         self.stopped.add(t.id)
         self.tasks.done(t.id)
         self.current = None
+        self._end_mode_override()
         with suppress(Exception):  # a disconnected client must not mask cancellation
             await self.label("Listening")
             await self.publish_tasks()
@@ -1312,6 +1354,7 @@ class Session:
             await self.task_crashed(t, exc)
         self.tasks.done(t.id)
         self.current = None
+        self._end_mode_override()
         await self.publish_tasks(t.id, candidate)
         await self.label("Listening")
 
@@ -1343,6 +1386,8 @@ class Session:
 
     def start_instant(self, text, intent, mode=None, decider=None, user=False):
         """Run an instant command as a task of its own (src/freefall/instant.py)."""
+        if mode:
+            self._mode_restore = self.mode
         self.mode = mode or self.mode
         t = self.tasks.add(text, activate=True)
         if user:
@@ -1437,6 +1482,7 @@ class Session:
                 self._log_instant(intent.kind, status, b.timings if b else ())
         self.tasks.done(t.id)
         self.current = None
+        self._end_mode_override()
         await self.publish_tasks()
         await self.label("Listening")
 
