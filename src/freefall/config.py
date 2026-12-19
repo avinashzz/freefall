@@ -440,7 +440,16 @@ def _apply(cfg: Config, data: dict[str, Any]) -> set[str]:
 
 def _coerce(current: Any, raw: str, env: str = "") -> Any:
     if isinstance(current, bool):
-        return raw.lower() in {"1", "true", "yes", "on"}
+        # Strict like the integer settings: strip first, accept the usual
+        # spellings both ways, and refuse anything else instead of silently
+        # reading a typo as "off" (public #1758).
+        value = raw.strip().lower()
+        if value in {"1", "true", "yes", "on"}:
+            return True
+        if value in {"0", "false", "no", "off"}:
+            return False
+        name = env or "value"
+        raise ConfigError(f"{name} must be true or false, got {raw!r}") from None
     if isinstance(current, int):
         try:
             return int(raw)
