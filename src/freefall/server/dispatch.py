@@ -402,6 +402,13 @@ RECOVERY_HINTS = {
     "background_focus": "focusing that element would bring its app to the front, which Background mode never "
     "does. Click it by its position, or type into it with type #N; if it really needs focus, say so with say "
     "and ask the user to switch to Drive mode.",
+    # The app rejected the action itself: the element list moved or the
+    # accessibility layer said no (public #2399). Same bounded recovery as
+    # the focus refusal instead of the refused-and-dead stop.
+    "bad_command": "the app would not take that line as written; the element list may have changed. "
+    "Use this turn's list, or click by coordinates.",
+    "uia": "the app's accessibility layer rejected the action, or the element is gone. "
+    "Re-read the list and pick the element again, or fall back to coordinates.",
 }
 MAX_RECOVERIES = 2  # refusals in a row before the task stops
 FOCUS_REPORT_LAG_S = 1.2  # a client.state this long after a focus move reflects it
@@ -610,8 +617,25 @@ class SessionBrain(Brain):
             self._refused_turn = True
             self.interrupt("command rejected")
             if error == "stale_target":
-                if not await s.ring.wait_for(lambda f: f.seq > frame.seq, 5):
+                # The element went stale under the cursor. Wait for a fresh
+                # frame, tell the planner the list changed and what to do
+                # instead, and count the recovery so a stubborn loop still
+                # stops (public #2399).
+                fresh = await s.ring.wait_for(lambda f: f.seq > frame.seq, 5)
+                if self._recoveries < MAX_RECOVERIES:
+                    self._recoveries += 1
+                    self.feedback.append(
+                        f"{cmd.raw} did not run (stale_target): "
+                        + (
+                            "the app changed; use the next turn's element list."
+                            if fresh
+                            else "the screen has not changed; click by coordinates, or wait for the app to redraw."
+                        )
+                    )
+                elif not fresh:
                     self.killswitch.trigger("no fresh frame")
+                else:
+                    self.killswitch.trigger(redact(_refused_reason(cmd, error, timing)))
             elif (hint := recoverable(error, s.mode, line=cmd.raw)) and self._recoveries < MAX_RECOVERIES:
                 # The client refused the line and posted nothing: tell the
                 # planner why and let it try another way on the next turn.

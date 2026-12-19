@@ -1,26 +1,30 @@
 # Issue #2252 — freefall
 
 - Upstream: https://github.com/walidboulanouar/freefall/issues/2252
-- Status: **triage**
+- Status: **fixed on this fork**
 
 ## Verdict
 
-Claim: camelCase element names hide risk and sensitive words from both word
-layers in decide/local.py. Checked against this tree:
+The reporter's line numbers pointed at the deny regexes in safety/gate.py
+rather than decide/local.py, but the claim underneath held: a UI toolkit
+writes `apiKey`, `myPin` and `deleteButton` as one word, and no word
+boundary can see inside it, so both word layers read nothing - the fast
+path answered `fast=True` for `apiKey`/`sshKey`/`myPin` and `risky()`
+answered False for `deleteButton`/`sendAll`.
 
-- RISKY (decide/local.py:25) and the i18n variants are compiled with re.I,
-  and the fast path lower-cases readings before matching, so case is not
-  the bypass.
-- The deny regexes the issue's line numbers point at are in safety/gate.py,
-  not decide/local.py (which is 259 lines): WINDOWS_DENY_TEXT (gate.py:286)
-  and the prefilter WIN_COMMAND_WORD (gate.py:636) are both re.I.
+Fixed at the single place every reader goes through: `normalize()`
+(decide/local.py) now puts a space at every camelCase hump between the
+NFKC fold and the case fold (`_CAMEL`: `(?<=[a-z0-9])(?=[A-Z])` plus the
+`HTTPServer` rule), so `readings()`, `risky()`, `fast_name_ok` and the
+floor all see `api key`, `my pin` and `delete button` as the words they
+are. Fullwidth input still folds first (`ＤｅｌｅｔｅＢｕｔｔｏｎ` splits
+too), the deny regexes are untouched, and benign names
+(`SettingsButton`, `SenderName`) stay on the fast path.
 
-Empirically windows_deny denies Remove-Item, remove-item, REMOVE-ITEM, Del,
-DEL and del alike, and PowerShell/powershell both prefilter. A camelCase
-name like apiKey splitting into api+Key is a different question (word-
-boundary anchoring by design: \b is what keeps postcard and Payload quiet,
-tests/test_risk_word_forms.py).
+Tests in tests/test_risk_word_forms.py and tests/test_gate_fast_path.py:
+the issue's names now fail closed, the floor picks up a `deleteAll`
+button, and benign camelCase names remain fast and not risky.
 
 ## Response draft
 
-Cannot reproduce as filed - the cited file/line does not exist and every deny regex involved is case-insensitive. If a concrete name still slips through, please post the exact element name and the command that ran.
+Fixed: the word lists now split camelCase humps before matching, so apiKey, sshKey, myPin fail the fast path and deleteButton/sendAll read as risky, while SettingsButton and friends stay benign. The deny regexes themselves were never the problem and are unchanged.
