@@ -267,8 +267,9 @@ MAX_TALK_S = 120
 
 
 class Session:
-    def __init__(self, cfg, ws=None, task_ids=None):
+    def __init__(self, cfg, ws=None, task_ids=None, endpoint: str = ""):
         self.ws = ws
+        self.endpoint = endpoint
         self.local = ws is None
         self.cfg = cfg
         self.id = "s_" + uuid.uuid4().hex
@@ -279,6 +280,7 @@ class Session:
         # id is never reused after a reconnect (public #1039).
         self.tasks = TaskStore(next_id=task_ids)
         self.mode = "dry-run"
+        self._mode_restore = None  # per-task mode= override to undo at task end
         self.modes = {"dry-run"}
         self.consent = False
         self._publish_lock = asyncio.Lock()
@@ -510,6 +512,7 @@ class Session:
             # Speech-to-text runs on this Mac (whisper-local): the app says
             # "your voice stays on this Mac" only when its brain reports this.
             voice_local=voice_stays_local(self.cfg),
+            **({"endpoint": self.endpoint} if self.endpoint else {}),
             **({"routines": True} if "routines" in self.capabilities else {}),
             **({"owner_proof": self.owner_proof} if self.owner_proof else {}),
         )
@@ -1078,6 +1081,13 @@ class Session:
         self._history = [h for h in self._history if h[1] == self.mode and now - h[0] <= HISTORY_TTL_S]
         return [(q, a, user) for _, _, q, a, user in self._history]
 
+    def _end_mode_override(self) -> None:
+        """A run_task/start_instant `mode=` override covers one task (public
+        #2268): the session's own mode comes back when the task ends, so the
+        # next call with mode left empty does not inherit it."""
+        if self._mode_restore is not None:
+            self.mode, self._mode_restore = self._mode_restore, None
+
     def remember(self, t, outcome):
         """Keep a finished acting task for follow-ups, only while Memory is on."""
         if not self.memory:
@@ -1144,10 +1154,13 @@ class Session:
             raise DryRunOnly()
         previous = self.mode
         self.mode = mode or self.mode
+        if mode:
+            self._mode_restore = previous
         try:
             b = self.brain(provider, decider, planning=True, model=NoModel() if routine else None)
         except Exception:
             self.mode = previous
+            self._mode_restore = None
             raise
         t = self.tasks.activate(key) if key else self.tasks.add(text, activate=True)
         if self.telemetry:
@@ -1236,6 +1249,7 @@ class Session:
         self.stopped.add(t.id)
         self.tasks.done(t.id)
         self.current = None
+        self._end_mode_override()
         with suppress(Exception):  # a disconnected client must not mask cancellation
             await self.label("Listening")
             await self.publish_tasks()
@@ -1312,6 +1326,7 @@ class Session:
             await self.task_crashed(t, exc)
         self.tasks.done(t.id)
         self.current = None
+        self._end_mode_override()
         await self.publish_tasks(t.id, candidate)
         await self.label("Listening")
 
@@ -1343,6 +1358,8 @@ class Session:
 
     def start_instant(self, text, intent, mode=None, decider=None, user=False):
         """Run an instant command as a task of its own (src/freefall/instant.py)."""
+        if mode:
+            self._mode_restore = self.mode
         self.mode = mode or self.mode
         t = self.tasks.add(text, activate=True)
         if user:
@@ -1437,6 +1454,7 @@ class Session:
                 self._log_instant(intent.kind, status, b.timings if b else ())
         self.tasks.done(t.id)
         self.current = None
+        self._end_mode_override()
         await self.publish_tasks()
         await self.label("Listening")
 

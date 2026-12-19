@@ -89,6 +89,7 @@ def _task_id_start() -> int:
 class Hub:
     def __init__(self, cfg, owner_token=None):
         self.cfg = cfg
+        self.endpoint = ""  # host:port serve() binds; reported in session.created (#2286)
         self.sessions = set()
         # A session that proves this token in session.create is the app that
         # started the brain: it may set the user's settings (Drive,
@@ -130,7 +131,7 @@ class Hub:
         if ws.request.path != "/v1/session":
             await ws.close(1008, "expected /v1/session")
             return
-        s = Session(self.cfg, ws, task_ids=self.task_ids)
+        s = Session(self.cfg, ws, task_ids=self.task_ids, endpoint=self.endpoint)
         try:
             async with asyncio.timeout(10):
                 raw = await ws.recv()
@@ -294,6 +295,9 @@ def ws_logger() -> logging.Logger:
 
 async def serve(host, port, cfg, *, on_listening=None):
     hub = Hub(cfg, owner_token=take_owner_token())
+    # The address the app shows in its status line: what it connected to.
+    shown = "127.0.0.1" if host in (None, "", "0.0.0.0", "::") else host
+    hub.endpoint = f"{shown}:{port}"
     path = socket_path(port)
     async with listen(hub.websocket, host, port, max_size=8 << 20, origins=[None], logger=ws_logger()):
         # The socket is bound: a "listening" claim before this raises for a

@@ -245,6 +245,23 @@ def test_login_status_is_a_category_never_the_output(rc, out, expected):
     assert chatgpt.login_status("/x/codex", lambda argv: None) == "unknown"
 
 
+def test_the_cli_runs_read_utf8_not_the_windows_locale(monkeypatch):
+    """text=True decodes with the process locale, which is GBK on a Chinese
+    Windows box (public #1373/#2334); Codex prints UTF-8."""
+    import subprocess as sp
+
+    seen = {}
+
+    def fake_run(argv, **kw):
+        seen.update(kw)
+        return sp.CompletedProcess(argv, 0, stdout="\u2713 chatgpt", stderr="")
+
+    monkeypatch.setattr(chatgpt.subprocess, "run", fake_run)
+    r = chatgpt._run(["codex", "login", "status"])
+    assert seen.get("encoding") == "utf-8"
+    assert r is not None and r.stdout.startswith("\u2713")
+
+
 def test_login_status_runs_only_the_cli(codex):
     assert chatgpt.login_status(codex.exe) == "chatgpt"
     assert [e["argv"] for e in codex.entries()] == [["login", "status"]]

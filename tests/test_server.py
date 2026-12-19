@@ -481,6 +481,63 @@ def test_confirmation_approval_and_task_events(monkeypatch):
     asyncio.run(run())
 
 
+def test_run_task_mode_covers_one_task_only(monkeypatch):
+    """A run_task `mode=` override lasts for that task; the session's own mode
+    comes back when it ends, so the next call with mode left empty does not
+    inherit it (public #2268)."""
+    as_brain_host(monkeypatch, "macos")
+
+    async def run():
+        async with client("background") as (ws, s):
+            # An instant command in dry-run: no model, no real act, but the
+            # planned line is still shown — ack it while waiting for the end.
+            await s.call("run_task", text="scroll down", mode="dry-run")
+            async with asyncio.timeout(5):
+                while True:
+                    event = json.loads(await ws.recv())
+                    if event["type"] == "computer.commands":
+                        for c in event["data"]["cmds"]:
+                            await ack(ws, c)
+                    elif event["type"] == "task.updated" and event["data"].get("state") == "done":
+                        break
+            observed = await s.call("observe")
+            assert observed["mode"] == "background", observed["mode"]
+
+    asyncio.run(run())
+
+
+def test_session_created_reports_the_endpoint():
+    """session.created carries the address the brain listens on, so the app's
+    status line can show it (public #2286)."""
+    from freefall.server.session import Session
+
+    class WS:
+        def __init__(self):
+            self.sent = []
+
+        async def send(self, msg):
+            self.sent.append(json.loads(msg))
+
+    async def created(endpoint):
+        ws = WS()
+        await Session(Config(provider="fake:demo"), ws=ws, endpoint=endpoint).create(
+            {"mode": "dry-run", "modes": ["dry-run"]}
+        )
+        return next(e for e in ws.sent if e["type"] == "session.created")
+
+    with_ep = asyncio.run(created("127.0.0.1:8765"))
+    assert with_ep["data"]["endpoint"] == "127.0.0.1:8765"
+    without = asyncio.run(created(""))
+    assert "endpoint" not in without["data"]
+    from jsonschema import Draft202012Validator
+
+    from pathlib import Path
+
+    spec = json.loads((Path(__file__).resolve().parents[1] / "protocol" / "freefall-protocol.v1.json").read_text())
+    assert not list(Draft202012Validator(spec).iter_errors(with_ep)), with_ep
+    assert not list(Draft202012Validator(spec).iter_errors(without)), without
+
+
 def test_malformed_media_does_not_end_session():
     async def run():
         async with client() as (ws, s):
