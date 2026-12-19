@@ -221,9 +221,9 @@ commit), needs a platform we do not have, or triage with the next step.
 | [1734](solutions/ISSUE-1734.md) | fixed on this branch | Gemini Live skips the fallback model when the model name starts with models/ |
 | [1758](solutions/ISSUE-1758.md) | fixed on this branch | A mistyped true/false environment variable silently turns the option off |
 | [1760](solutions/ISSUE-1760.md) | fixed on this branch | tasks.sqlite is world-readable, and the data folder can start out as 0755 |
-| [1763](solutions/ISSUE-1763.md) | fixed on this branch | A second command on the same line is silently dropped, or typed as text |
+| [1763](solutions/ISSUE-1763.md) | partially fixed | freefall desktop (MacOS, Windows, Linux): glued multi-command lines: `move 100 200 click 300 40`, `wait 500 click 10 20`, `press enter tab` (only presses Return) |
 | [1765](solutions/ISSUE-1765.md) | triage | Typing a Windows path turns `\n` and `\t` into Return and Tab |
-| [1768](solutions/ISSUE-1768.md) | fixed on this branch | Curly quotes in typed text are turned into straight quotes |
+| [1768](solutions/ISSUE-1768.md) | triage | Curly quotes inside type text get flattened: `type "It's „gut“"` types straight quotes |
 | [1774](solutions/ISSUE-1774.md) | needs platform | Talk shortcut goes back to ⌃Space after a relaunch when ⌃Space switches input sources |
 | [1775](solutions/ISSUE-1775.md) | triage | Don't publish a tag release while CI on the tagged commit is red (v0.3.0 went out with 10 failing tests) |
 | [1776](solutions/ISSUE-1776.md) | triage | install.sh verifies a checksum fetched from the same release, then strips Gatekeeper quarantine |
@@ -268,3 +268,26 @@ commit), needs a platform we do not have, or triage with the next step.
 | [1995](solutions/ISSUE-1995.md) | triage | Freefall v0.3.0 repeatedly stops mid-task, freezes screen capture, and disconnects from brain on macOS |
 | [1996](solutions/ISSUE-1996.md) | partially fixed | macOS: resolve Swift compiler warnings in Draw.swift, DrawLayer.swift, BuddyModel.swift, and FixtureApp |
 | [2000](solutions/ISSUE-2000.md) | fixed on this branch | CLI voice exits can leave the run log and task store open when _run_async returns |
+| [2018](solutions/ISSUE-2018.md) | needs platform | macOS Background mode stops before typing into YouTube search in Brave |
+| [2033](solutions/ISSUE-2033.md) | triage | After a scroll, early completion can discard a fully parsed answer or question |
+| [2034](solutions/ISSUE-2034.md) | needs platform | macOS can reuse an element table after the list changes from complete to truncated |
+| [2045](solutions/ISSUE-2045.md) | needs platform | macOS shows the same sharing message for cloud planning and cloud transcription alone |
+| [2047](solutions/ISSUE-2047.md) | needs platform | Speak replies is silent for Guide responses although voice test works |
+| [2048](solutions/ISSUE-2048.md) | triage | Return after `type` always asks for confirmation, even in Chrome's address bar |
+| [2049](solutions/ISSUE-2049.md) | fixed on this branch | A TLS error on the model call (`ssl.SSLError`) ends the task with no retry |
+| [2050](solutions/ISSUE-2050.md) | needs platform | Switching to Anthropic and saving the key leaves the brain stopped until Freefall is relaunched |
+| [2059](solutions/ISSUE-2059.md) | partially fixed | Parakeet v3 and Canary downloads fail: pinned Hugging Face revisions return 404 |
+| [2067](solutions/ISSUE-2067.md) | triage | 能不能支持自定义API来源 |
+| [2069](solutions/ISSUE-2069.md) | needs platform | Windows: the UIA readback reports type_not_delivered after the text has arrived |
+| [2070](solutions/ISSUE-2070.md) | fixed on this branch | Boolean env vars silently turn safety settings off on a typo |
+| [2071](solutions/ISSUE-2071.md) | fixed on this branch | TOML config accepts nan/inf floats, risk_threshold = nan disables confirmations |
+| [2072](solutions/ISSUE-2072.md) | fixed on this branch | Catalog 16 MB limit checked after the whole body is downloaded |
+| [2073](solutions/ISSUE-2073.md) | fixed on this branch | post_json raises raw JSONDecodeError on a 2xx non-JSON response |
+| [2074](solutions/ISSUE-2074.md) | fixed on this branch | Short proxy passwords are not scrubbed outside URL form |
+| [2082](solutions/ISSUE-2082.md) | triage | An instant scroll can report done on a pre-input frame when its metadata arrives late |
+| [2091](solutions/ISSUE-2091.md) | triage | Every task fails in ~1–2 s with 0 actions, brain never receives it (macOS 27.0.1) |
+| [2100](solutions/ISSUE-2100.md) | needs platform | macOS Settings pane headings overlap controls while scrolling |
+| [2101](solutions/ISSUE-2101.md) | triage | macOS: Let users change the push-to-talk shortcut from Voice settings |
+| [2106](solutions/ISSUE-2106.md) | triage | 可以加入中文简体的汉化吗,完全看不懂界面上的意思 |
+| [2112](solutions/ISSUE-2112.md) | needs platform | [Linux] Background mode cannot type into Chrome web pages: `EditableText.InsertText` is UnknownMethod |
+| [2113](solutions/ISSUE-2113.md) | fixed on this branch | [Linux] Background-mode prompt asks for clicks and key presses, which the Linux client refuses, and the first refusal ends the task |
