@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sqlite3
 import time
 from collections.abc import Callable
@@ -52,7 +53,19 @@ class TaskStore:
         if not in_memory:
             # Private like the brain's control socket, which shares this folder.
             Path(path).parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        # The database holds what the user typed or said: create it 0600 and
+        # the folder 0700, and tighten both when an older build left them
+        # wider under the default umask (public #1760).
+        if os.name != "nt":
+            path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+            if path.parent.stat().st_mode & 0o077:
+                path.parent.chmod(0o700)
+            if not path.exists():
+                fd = os.open(path, os.O_RDWR | os.O_CREAT, 0o600)
+                os.close(fd)
         self.db = sqlite3.connect(str(path))
+        if os.name != "nt" and path.stat().st_mode & 0o077:
+            path.chmod(0o600)
         self.db.executescript(SCHEMA)
         self.session = session
         self.next_id = next_id
