@@ -297,9 +297,16 @@ async def serve(host, port, cfg, *, on_listening=None):
             control = await _start_windows_control(hub, path)
         else:
             control = await asyncio.start_unix_server(hub.control, path)
-        async with control:
-            try:
-                await asyncio.Future()
-            finally:
-                # Before the control server closes: it would wait for them.
-                await hub.cancel_control()
+        try:
+            async with control:
+                try:
+                    await asyncio.Future()
+                finally:
+                    # Before the control server closes: it would wait for them.
+                    await hub.cancel_control()
+        finally:
+            # asyncio does not unlink a unix socket on close; without this the
+            # endpoint file outlives every shutdown - SIGINT, SIGTERM (#1931)
+            # or a crash - and the next brain on the port finds a stale file
+            # (#808). The Windows control unlinks in its own __aexit__.
+            Path(path).unlink(missing_ok=True)
