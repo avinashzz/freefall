@@ -155,6 +155,7 @@ commit), needs a platform we do not have, or triage with the next step.
 | [1220](solutions/ISSUE-1220.md) | already fixed | Local AI can still send screenshots to OpenAI |
 | [1225](solutions/ISSUE-1225.md) | already fixed | Linux: 1920 px screenshots time out with local Ollama models |
 | [1226](solutions/ISSUE-1226.md) | triage | KeyError: 'cmd_id' kills every task on Windows with the gemini provider (0.2.0) |
+| [1235](solutions/ISSUE-1235.md) | fixed on this branch | bench --provider reports FAIL for reasoning models: the 20-token ping leaves content empty |
 | [1237](solutions/ISSUE-1237.md) | needs platform | macOS: "Voice stays on this Mac: Live is off" error is misleading when an on-device speech model is selected |
 | [1238](solutions/ISSUE-1238.md) | triage | Support for Intel Macs (macOS x86_64) + Developer Help Wanted |
 | [1240](solutions/ISSUE-1240.md) | needs platform | Freefall v0.2.0 on Windows 11: Private Mode Fails to Detect Visible Notepad Window |
@@ -243,3 +244,27 @@ commit), needs a platform we do not have, or triage with the next step.
 | [1834](solutions/ISSUE-1834.md) | needs platform | Windows CLI live: answering the terminal confirmation moves focus to the terminal, so the confirmed `type` lands there, and the run still ends "done" |
 | [1838](solutions/ISSUE-1838.md) | fixed on this branch | doctor: 0.5s probe timeout falsely reports Ollama as not running on large model libraries (+ Windows localhost IPv6 delay) |
 | [1851](solutions/ISSUE-1851.md) | triage | Wo |
+| [1853](solutions/ISSUE-1853.md) | needs platform | Linux Wayland (niri): 0.3.0 drops every DMA-BUF frame because it treats maxsize as the buffer size |
+| [1855](solutions/ISSUE-1855.md) | needs platform | macOS 14: main-thread deadlock in SecureFieldMask, unstoppable stale task, answer card replays |
+| [1861](solutions/ISSUE-1861.md) | triage | Windows: add microphone input for voice conversations |
+| [1876](solutions/ISSUE-1876.md) | needs platform | Intel-compatible build for mac |
+| [1884](solutions/ISSUE-1884.md) | needs platform | clients/core: use freefall-lines instead of a duplicate command parser |
+| [1889](solutions/ISSUE-1889.md) | fixed on this branch | Dry run: steps and summary say "Clicked" / "I clicked" though nothing was clicked |
+| [1896](solutions/ISSUE-1896.md) | triage | Written routines: save a plain-English request and run it by name |
+| [1898](solutions/ISSUE-1898.md) | triage | We want a Windows 11 app |
+| [1899](solutions/ISSUE-1899.md) | triage | Linux AppImage fails on Ubuntu 22.04.5 – GLIBC 2.39 required |
+| [1902](solutions/ISSUE-1902.md) | triage | Please Add Antigravity Models |
+| [1931](solutions/ISSUE-1931.md) | fixed on this branch | macOS: quitting or restarting the app kills the brain with SIGTERM before it cleans up |
+| [1935](solutions/ISSUE-1935.md) | partially fixed | speech-model install fails for parakeet:v3 and canary:180m-flash — pinned HF revisions return 404 |
+| [1949](solutions/ISSUE-1949.md) | triage | Proposal: centralize frame freshness and capture-hold state |
+| [1955](solutions/ISSUE-1955.md) | fixed on this branch | Avoid blocking file I/O and subprocess calls inside async functions |
+| [1959](solutions/ISSUE-1959.md) | partially fixed | v0.3.0: parakeet:v3 and canary:180m-flash downloads fail (pinned revisions 404, Parakeet SHA-256 pins don't match) |
+| [1966](solutions/ISSUE-1966.md) | needs platform | Windows: a command returns ok=true and delivers no input |
+| [1973](solutions/ISSUE-1973.md) | triage | macOS: optionally duck system output while push-to-talk is active |
+| [1977](solutions/ISSUE-1977.md) | needs platform | Freefall v0.3.0: PipeWire capture fails on Pop!_OS COSMIC Wayland with "no more output formats" |
+| [1981](solutions/ISSUE-1981.md) | fixed on this branch | Background can report “nothing ran” after an acknowledged action, and count refusals across a wait |
+| [1982](solutions/ISSUE-1982.md) | fixed on this branch | Linux Background: instant commands plan pointer/key lines the client always refuses |
+| [1994](solutions/ISSUE-1994.md) | triage | italian |
+| [1995](solutions/ISSUE-1995.md) | triage | Freefall v0.3.0 repeatedly stops mid-task, freezes screen capture, and disconnects from brain on macOS |
+| [1996](solutions/ISSUE-1996.md) | partially fixed | macOS: resolve Swift compiler warnings in Draw.swift, DrawLayer.swift, BuddyModel.swift, and FixtureApp |
+| [2000](solutions/ISSUE-2000.md) | fixed on this branch | CLI voice exits can leave the run log and task store open when _run_async returns |
