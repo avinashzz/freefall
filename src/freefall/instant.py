@@ -256,6 +256,10 @@ def _quoted(s: str) -> str | None:
         return s[1:-1]
     if len(s) >= 2 and s[0] == "“" and s[-1] == "”":
         return s[1:-1]
+    # Dictation normalises the closing ’ to an ASCII apostrophe before this
+    # runs, so accept either closer after a curly opener (#1092).
+    if len(s) >= 2 and s[0] == "‘" and s[-1] in ("’", "'"):
+        return s[1:-1]
     return None
 
 

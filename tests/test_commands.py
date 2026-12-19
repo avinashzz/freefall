@@ -108,3 +108,22 @@ def test_a_command_glued_after_a_quoted_target_is_rejected():
     assert isinstance(parse_line('done "ok";'), Command)
     assert cmd("say 'it's fine'").args == {"text": "it's fine"}
     assert cmd('point "a"').args == {"text": "a"}
+
+
+def test_a_second_command_on_the_same_line_is_rejected_not_dropped():
+    """move/double/drag/scroll/wait used to swallow whatever followed their
+    own arguments; the model never learns its click never ran (#1052)."""
+    for line in (
+        "scroll 10 20 0 -5 click 30 40",
+        "move 10 20 type hello",
+        "drag 1 2 3 4 click 5 6",
+        "double 10 20 press return",
+        "wait 500 click 10 20",
+    ):
+        p = parse_line(line, width=200, height=200)
+        assert isinstance(p, Rejected) and "one command per line" in p.reason, line
+    # The brain's own bracket/parenthesis annotations are not commands.
+    annotated = parse_line("move 10 72  [release where pressed]", width=200, height=200)
+    assert isinstance(annotated, Command) and annotated.args == {"x": 10, "y": 72}
+    annotated = parse_line('drag 10 16 70 74 (button "Delete selected")', width=200, height=200)
+    assert isinstance(annotated, Command) and annotated.args == {"x1": 10, "y1": 16, "x2": 70, "y2": 74}
