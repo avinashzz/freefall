@@ -204,3 +204,28 @@ formatted to be pasted as issue comments.
 | [1600](solutions/ISSUE-1600.md) | macOS: configure a local HTTP proxy for ChatGPT plan users | 📝 triage |
 | [1609](solutions/ISSUE-1609.md) | feat: optional outbound webhook/callback tool (as MCP client) in Live mode to wake external agents | 📝 triage |
 | [1611](solutions/ISSUE-1611.md) | bench live sends audio before capture would finish and pads a short final packet | 📝 triage |
+| [1612](solutions/ISSUE-1612.md) | macOS logs a switch to the on-device voice even when it skips fallback after a partial reply | 🧪 needs platform |
+| [1617](solutions/ISSUE-1617.md) | mac 桌面 ui 显示有问题 | 📝 triage |
+| [1620](solutions/ISSUE-1620.md) | 前排围观 | 📝 triage |
+| [1626](solutions/ISSUE-1626.md) | Windows MSI: bundled Python 3.13.17 is the last 3.13 build python.org ships for Windows | 📝 triage |
+| [1634](solutions/ISSUE-1634.md) | OpenAI Realtime Live mode sends unconditional response.create while a response may still be active | 📝 triage |
+| [1637](solutions/ISSUE-1637.md) | Brain drops the current turn's command count when the planner stream fails | 📝 triage |
+| [1642](solutions/ISSUE-1642.md) | macOS: No speech heard even if microphone is connected. | 🧪 needs platform |
+| [1654](solutions/ISSUE-1654.md) | The error popup when I run the command in CMD | 📝 triage |
+| [1661](solutions/ISSUE-1661.md) | Action-linked Evidence Selector for planner vision input | 📝 triage |
+| [1662](solutions/ISSUE-1662.md) | macOS: Drive clicks in scoped Chrome fail with "command failed or denied" | 🧪 needs platform |
+| [1663](solutions/ISSUE-1663.md) | macOS: Page Up reported twice but scoped Chrome README did not move | 🧪 needs platform |
+| [1665](solutions/ISSUE-1665.md) | Windows: can't install the MSI file | 📝 triage |
+| [1673](solutions/ISSUE-1673.md) | brain: resolve mypy type errors in src/freefall/ toward gating make ci-types | 📝 triage |
+| [1679](solutions/ISSUE-1679.md) | lagging | 📝 triage |
+| [1688](solutions/ISSUE-1688.md) | Open sky dive in rust! | 📝 triage |
+| [1712](solutions/ISSUE-1712.md) | main issue | 📝 triage |
+| [1713](solutions/ISSUE-1713.md) | v0.3.0 leak-scan flags the example path in the Windows prompt test | 🔧 fixed here |
+| [1720](solutions/ISSUE-1720.md) | Parakeet v3 download fails: pinned Hugging Face revision 36f28a2 no longer exists (404) | 🔧 fixed here |
+| [1726](solutions/ISSUE-1726.md) | macOS: element tree (ax.elements) is silently coupled to Private mode — Background-mode users get blind pixel-clicks with no signal | 📝 triage |
+| [1727](solutions/ISSUE-1727.md) | macOS: using claude: instead of anthropic: makes the app override the configured model | 🔧 fixed here |
+| [1729](solutions/ISSUE-1729.md) | Linux: --max-width 7680 can leave the brain without a frame on a 7680×2160 display | 🧪 needs platform |
+| [1731](solutions/ISSUE-1731.md) | macOS: speech fallback can send a recording that was rejected as busy | 📝 triage |
+| [1732](solutions/ISSUE-1732.md) | macOS: a second request submitted while connecting disappears from the Ask field and never runs | 🧪 needs platform |
+| [1733](solutions/ISSUE-1733.md) | Windows and Wayland: a frame queued before a click can count as a change after it | 🧪 needs platform |
+| [1734](solutions/ISSUE-1734.md) | Gemini Live skips the fallback model when the model name starts with models/ | 🔧 fixed here |
