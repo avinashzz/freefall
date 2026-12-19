@@ -50,8 +50,8 @@ def _emails(line: str) -> list[re.Match[str]]:
 - The regex itself cannot span an `@`, so once a local part fails starting at or after `cursor`,
   no later start can reach that `@` either — skipping to `at + 1` is safe.
 - Matching starts at the run's real beginning but clamps to `cursor`, which reproduces
-  finditer's non-overlapping rule: `a@b.com c@y.com` (next match starts exactly at the cursor),
-  `a@b.com+c@y.com` (cursor lands inside the next local part) and `a@b.com@c.com`
+  finditer's non-overlapping rule: `a&#64;b.com c&#64;y.com` (next match starts exactly at the cursor),
+  `a&#64;b.com+c&#64;y.com` (cursor lands inside the next local part) and `a&#64;b.com&#64;c.com`
   (overlapping candidate skipped, as finditer skips it) all behave identically.
 
 ## Verification
