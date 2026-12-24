@@ -452,3 +452,19 @@ def test_bad_draw_events_are_refused(bad):
                 s.draw_event(bad)
 
     asyncio.run(run())
+
+
+def test_region_erase_frees_the_kept_drawings_it_touches():  # public #2717
+    b = draw.DrawBudget(max_kept=4)
+    assert b.check(cmd("box 5 5 20 20 @a keep"), 0) is None
+    assert b.check(cmd("box 100 70 10 10 keep"), 0) is None  # anonymous, far away
+    assert b.check(cmd("box 90 5 10 10 @c keep"), 0) is None
+    assert b.check(cmd("circle 10 10 8 keep"), 0) is None  # anonymous, inside @a
+    assert "kept" in b.check(cmd("box 40 40 10 10 @d keep"), 0)  # all four slots taken
+    assert b.check(cmd("erase 0 0 30 30"), 0) is None  # touches @a and the circle
+    assert b.kept == {"c"} and b.kept_anonymous == 1  # the far ones survive
+    assert b.check(cmd("box 40 40 10 10 @d keep"), 0) is None  # room again
+    assert b.check(cmd("erase @c"), 0) is None  # by id, as before
+    assert b.kept == {"d"} and b.kept_anonymous == 1
+    assert b.check(cmd("clear"), 0) is None
+    assert not b.kept and b.kept_anonymous == 0 and not b.anon_regions
