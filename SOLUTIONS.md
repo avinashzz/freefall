@@ -447,3 +447,13 @@ commit), needs a platform we do not have, or triage with the next step.
 | [2912](solutions/ISSUE-2912.md) | needs platform | Windows preview: Brain._finalize & Brain._refocus block live execution when focused element is unknown |
 | [2921](solutions/ISSUE-2921.md) | needs platform | Windows client returns no_frame_mapping on mouse and keyboard actions |
 | [2936](solutions/ISSUE-2936.md) | triage | Community Distribution: Linux GUI + Standalone AppImage (FreeFall-for-Linux) 🧡 |
+| [2952](solutions/ISSUE-2952.md) | triage | date? |
+| [2953](solutions/ISSUE-2953.md) | triage | Community Distribution: Native Windows 10/11 Desktop App (freefall-windows) 🪂
+ |
+| [2963](solutions/ISSUE-2963.md) | triage | [walidboulanouar/freefall] MAPTRIX audit: 20.8 / 100 (Critical attention) — 1271 findings, top fixes inside |
+| [2968](solutions/ISSUE-2968.md) | fixed on this branch | An unquoted answer that starts with a number is refused ("answer 3 emails are unread") |
+| [2971](solutions/ISSUE-2971.md) | fixed on this branch | Claude 5 models can use the whole 600-token budget on thinking and return no commands |
+| [2977](solutions/ISSUE-2977.md) | needs platform | macOS Background: Cancel and Escape do nothing in Safari's file window, but return ok |
+| [2987](solutions/ISSUE-2987.md) | triage | Use local files as reference in Guide mode |
+| [2989](solutions/ISSUE-2989.md) | fixed on this branch | 0.3.1: the first Send of an email is treated as a repeat ("a message was already sent") |
+| [2997](solutions/ISSUE-2997.md) | needs platform | Windows: "press return" repeats after the gate allows it, when the focused element is unknown (#2394) |

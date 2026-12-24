@@ -313,6 +313,14 @@ def parse(verb: str, verb_word: str, rest: str, raw: str, index: int, in_bounds,
         or _quoted(first)
         or (verb == "erase" and first.startswith("@"))
     )
+    if verb == "answer" and toks and _number(first) is not None:
+        nxt = toks[1] if len(toks) > 1 else ""
+        if _number(nxt) is None and not _quoted(nxt):
+            # A leading number is a place only when Y or quoted text follows;
+            # alone or before a word it is the answer's text (#2968:
+            # `answer 42`, `answer 3 emails are unread`).
+            body = rest.lstrip(":").strip().replace('"', '\\"')
+            toks, starts = ['"' + body + '"'], True
     if verb == "answer" and toks and not starts and not prose_ok:
         # `answer The menu is at the top` (lowercase verb): the rest is the text.
         body = rest.lstrip(":").strip().replace('"', '\\"')

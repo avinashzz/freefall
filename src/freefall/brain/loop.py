@@ -53,6 +53,8 @@ from ..safety.gate import (
     FOCUS_KEYS,
     MODIFIER_KEYS,
     SECURE_FIELD,
+    SEND_COMBOS,
+    WINDOWS_SEND_COMBOS,
     SafetyGate,
     Verdict,
     always_ask_target,
@@ -380,6 +382,12 @@ CHAT_APPS = re.compile(
     r"mail|outlook|thunderbird|spark|superhuman|mimestream",
     re.IGNORECASE,
 )
+MAIL_APPS = re.compile(
+    r"mail|outlook|thunderbird|spark|superhuman|mimestream|gmail|airmail|postbox",
+    re.IGNORECASE,
+)
+# An email's own fields, by whole name: Return writes a line break there.
+MAIL_FIELDS = frozenset({"to recipients", "message body"})
 SEND_TASK = re.compile(
     r"\b(send|sends|sent|(?<!error )(?<!commit )(?<!log )message|messages|messaging|reply|replies|"
     r"respond|responds|responding|answer|answers|answering|write back|write to \w+|"
@@ -2424,11 +2432,22 @@ class Brain:
             SEND_TARGET.search(n) for f in focused if not _takes_text(f) for n in element_names(f)
         ):
             return True
+        if (
+            v == "press"
+            and self._chat_context()
+            and any(set(a.get("keys", [])) == combo for combo in (*SEND_COMBOS, *WINDOWS_SEND_COMBOS))
+        ):
+            # The gate's send combos (Cmd+Return, Cmd+Shift+D …) send in a
+            # chat or mail context even with confirmations off (#2989), so
+            # the second one asks as a repeat.
+            return True
         ret = self._return_send(cmd, focused)
         if ret is not None:
             before, fields = ret
             if fields and all(is_search_field(f) for f in fields):
                 return False  # Return in a search field finds a chat, it sends nothing
+            if self._mail_return(fields):
+                return False  # in mail a plain Return is a line break, not a send (#2989)
             if self._chat_context():
                 return True
             return bool(before.strip()) and any(is_message_field(f) for f in fields)
@@ -2439,6 +2458,17 @@ class Brain:
                 return True
             return not names and bool(self._typed_since_click.strip()) and self._chat_context()
         return False
+
+    def _mail_return(self, fields: list[dict]) -> bool:
+        """A plain Return in a mail app, or in an email's own fields by whole
+        name, writes a line break and sends nothing (#2989). Send controls
+        and the gate's send combos are counted on their own paths."""
+        apps = (self.notes_app(), self.frontmost_app(), self._opened)
+        if any(isinstance(a, str) and MAIL_APPS.search(a) for a in apps):
+            return True
+        return any(
+            " ".join(n.split()).casefold() in MAIL_FIELDS for f in fields for n in element_names(f)
+        )
 
     def _note_typed(self, cmd: Command, focused: list[dict], sent: bool) -> None:
         """Keep the text typed since the last Return and since the last click,

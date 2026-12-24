@@ -99,6 +99,23 @@ def test_element_shapes_need_the_turn_table():
     assert "no element table" in parse_line("box #1", elements=None).reason
 
 
+def test_answer_with_a_leading_number_is_text_unless_a_place_follows():
+    """A lone leading number is the answer itself, not a place: counts,
+    prices and times are common answers (#2968). A place still needs Y or
+    quoted text after the X."""
+    for line, text in [
+        ("answer 42", "42"),
+        ("answer 3 emails are unread", "3 emails are unread"),
+        ("answer 2 of the 3 files are open", "2 of the 3 files are open"),
+    ]:
+        p = parse_line(line)
+        assert p.verb == "answer" and p.args["text"] == text, (line, p)
+    placed = parse_line('answer 10 20 "Here"')
+    assert (placed.args["x"], placed.args["y"], placed.args["text"]) == (10, 20, "Here")
+    for line in ["answer 10 20", 'answer 10 "Here"']:
+        assert isinstance(parse_line(line), Rejected), line
+
+
 def test_lines_are_checked():
     for line, why in [
         ("box 100 90 50 20", "runs outside screenshot"),
