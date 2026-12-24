@@ -457,3 +457,4 @@ commit), needs a platform we do not have, or triage with the next step.
 | [2987](solutions/ISSUE-2987.md) | triage | Use local files as reference in Guide mode |
 | [2989](solutions/ISSUE-2989.md) | fixed on this branch | 0.3.1: the first Send of an email is treated as a repeat ("a message was already sent") |
 | [2997](solutions/ISSUE-2997.md) | needs platform | Windows: "press return" repeats after the gate allows it, when the focused element is unknown (#2394) |
+| [3003](solutions/ISSUE-3003.md) | needs platform | Windows preview v0.3.0: commands return ok=true but nothing is typed |
