@@ -458,3 +458,6 @@ commit), needs a platform we do not have, or triage with the next step.
 | [2989](solutions/ISSUE-2989.md) | fixed on this branch | 0.3.1: the first Send of an email is treated as a repeat ("a message was already sent") |
 | [2997](solutions/ISSUE-2997.md) | needs platform | Windows: "press return" repeats after the gate allows it, when the focused element is unknown (#2394) |
 | [3003](solutions/ISSUE-3003.md) | needs platform | Windows preview v0.3.0: commands return ok=true but nothing is typed |
+| [3026](solutions/ISSUE-3026.md) | fixed on this fork | Live mode: "scroll down" scrolls the browser tab instead of the page, then reports success |
+| [3027](solutions/ISSUE-3027.md) | fixed on this fork | Live mode is never told it can use `open`, so it asks the user to open the browser |
+| [3034](solutions/ISSUE-3034.md) | fixed on this fork | Interrupted / max-turn `freefall run --text` leaves tasks queued and injects stale tasks into the planner prompt |

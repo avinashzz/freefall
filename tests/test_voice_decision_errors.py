@@ -28,7 +28,9 @@ def run_file(tmp_path, monkeypatch, *decisions):
     monkeypatch.setattr(audio, "wav_chunks", lambda path, realtime: chunks(path, realtime=False))
     decide = AsyncMock(side_effect=decisions)
     monkeypatch.setattr("freefall.decide.get_decider", lambda *args: SimpleNamespace(decide=decide))
-    monkeypatch.setattr("freefall.tasks.TaskStore", Mock())
+    store = Mock()
+    store.return_value.unfinished.return_value = []  # no earlier attempt of this request to close
+    monkeypatch.setattr("freefall.tasks.TaskStore", store)
     monkeypatch.setattr("freefall.telemetry.Telemetry", Mock())
     run = AsyncMock(return_value=RunResult(status="done"))
     monkeypatch.setattr("freefall.brain.Brain.run", run)

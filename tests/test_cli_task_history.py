@@ -3,6 +3,7 @@
 from contextlib import closing
 
 from freefall import cli
+from freefall.brain.prompt import system_prompt
 from freefall.providers.fake import FakeProvider
 from freefall.tasks import TaskStore
 from test_voice_local import _fake_capture
@@ -82,6 +83,25 @@ def test_an_unfinished_task_can_be_explicitly_reactivated(monkeypatch, tmp_path)
         assert store.notes(1) == ["old note", "follow up"]
 
 
+def test_a_rerun_of_the_same_request_closes_only_its_own_earlier_attempts(monkeypatch, tmp_path):
+    # A max-turn ending leaves a request unfinished (#3034). Re-running the
+    # same --text closes only those earlier attempts; another task remains
+    # available for explicit activation and its notes remain intact.
+    run_request(monkeypatch, tmp_path, "other job", 'note "other note"\n', max_turns=1)
+    run_request(monkeypatch, tmp_path, "same job", 'note "first try"\n', max_turns=1)
+    prompts = run_request(monkeypatch, tmp_path, "same job", 'note "second try"\n', max_turns=1)
+    assert "[queued] other job" in prompts[0] and "[active] same job" in prompts[0]
+    assert "#2 [" not in prompts[0] and "first try" not in prompts[0]
+    prompts = run_request(monkeypatch, tmp_path, "same job", 'done "ok"\n')
+    assert "[queued] other job" in prompts[0] and "#3 [" not in prompts[0] and "second try" not in prompts[0]
+    with closing(TaskStore(tmp_path / "tasks.sqlite")) as store:
+        assert [(t.id, t.status) for t in store.list()] == [(1, "queued"), (2, "done"), (3, "done"), (4, "done")]
+        rows = store.db.execute("SELECT task_id FROM history WHERE kind='task_done' ORDER BY id").fetchall()
+        assert rows == [(2,), (3,), (4,)]
+        assert store.notes(1) == ["other note"] and store.notes(2) == ["first try"]
+        assert store.notes(3) == ["second try"] and store.notes(4) == []
+
+
 def test_explicit_task_done_does_not_load_all_notes_or_log_completion_twice(monkeypatch, tmp_path):
     with closing(TaskStore(tmp_path / "tasks.sqlite")) as store:
         previous = store.add("previous")
@@ -100,3 +120,15 @@ def test_newly_active_task_gets_its_own_note(monkeypatch, tmp_path):
     with closing(TaskStore(tmp_path / "tasks.sqlite")) as store:
         assert store.active().title == "follow up"
         assert store.notes(1) == [] and store.notes(2) == ["review later"]
+
+
+def test_the_prompt_says_the_tasks_block_is_context_not_the_task():
+    prompt = system_prompt("pixels", platform="macos", app_client=True)
+    line = next(l for l in prompt.splitlines() if l.startswith("- Your task is the Task line."))
+    assert (
+        prompt.index("How to work:")
+        < prompt.index(line)
+        < prompt.index('- When the task is complete, write done "summary".')
+    )
+    for word in ("Tasks: block", "#ID [status] title", "task activate ID", "task done ID"):
+        assert word in line

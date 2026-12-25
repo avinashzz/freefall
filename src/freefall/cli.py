@@ -1128,9 +1128,18 @@ async def _run_async(args, cfg: Config) -> int:
             return 2
         # The database outlives this process. A new request owns its notes,
         # even if a previous command left an unfinished task active.
+        # A request that stopped on max_turns stayed active, the next run queued
+        # it, and every later prompt listed each earlier attempt (public #3034):
+        # running the same request again closes those. Another unfinished task
+        # stays queued for task activate.
+        earlier = tasks.unfinished(task_text)
+        for old in earlier:
+            tasks.done(old.id)
         request = tasks.add(task_text, activate=True)
         brain.note_task_id = request.id
         out(f"task: {task_text}")
+        if earlier:
+            out(f"earlier unfinished tasks with this title closed: {', '.join(f'#{t.id}' for t in earlier)}")
         result = await brain.run(task_text)
     except KeyboardInterrupt:
         killswitch.trigger("Ctrl+C")
