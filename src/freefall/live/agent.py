@@ -33,7 +33,11 @@ from ..commands import POINTER, VERB_ALIASES, Command, Rejected, parse_line
 from ..decide.base import Question
 from ..types import Frame, ToolSpec
 from .base import PER_MINUTE, LiveBackend, LiveEvent, Usage
-from .resolve import Found, Resolver
+from .resolve import TEXT_ROLES, Found, Resolver
+
+# Scrolling at one of these moves the tab strip, the chrome or a caret instead
+# of the page (public #3026): re-aim such lines at the page area.
+SCROLL_AVOID_ROLES = (TEXT_ROLES - {"AXTextArea"}) | {"AXToolbar", "AXTab", "AXTabGroup", "AXRadioButton"}
 
 LIVE_PROMPT = f"""You are Freefall, a voice and screen assistant on the user's {"Windows PC" if sys.platform == "win32" else "Mac"}. You hear the user live and see their screen as a video (about one frame per second; the newest frame is the current screen).
 
@@ -41,9 +45,12 @@ Act with tools as soon as the request is clear, even mid-sentence; harmless step
 
 Tools:
 - act(lines): run Freefall command lines in order, one per item:
-    click @"target"    double @"target"    move @"target"    scroll @"target" 0 5
+    click @"target"    double @"target"    move @"target"
+    scroll down         scroll up          scroll @"target" 0 600
+    open "App"          open "https://example.com"
     type "text"        press enter         press {"ctrl" if sys.platform == "win32" else "cmd"}+a       wait 300
   @"target" is a short description of a visible element ("search field", "Search button", "second result"); Freefall locates it. A ref from find (@t1) also works. Never write pixel coordinates.
+  Scroll with scroll down / scroll up (or scroll @"page" 0 600): aim at the page, never a tab, toolbar or text field. Open an app or a page with open "Safari" or open "https://example.com".
   To fill a field: click @"the field", then type "text", then press enter if it should submit.
 - find(target): check whether an element exists and where; returns a ref like t1.
 - check(question): yes/no question about the current screen, answered by a fast verifier. Use it to confirm an outcome instead of guessing.
@@ -57,6 +64,7 @@ Tools:
 If a tool fails, fix it or tell the user in a few words. If the user corrects you, follow the correction. Spelled letters ("J E V") mean that exact word."""
 
 ACT_LINE_LIMIT = 12
+SCROLL_VERIFY_S = 1.5
 OUT_RATE = 24_000  # the agent's voice, PCM16 mono, to the client
 # Agent voice counts as still playing this long after its estimated end:
 # the client starts playing a little after the audio arrives here.
@@ -68,7 +76,7 @@ HEARD_STOP = "refused: the user said stop; nothing runs until they ask again"
 TOOLS = [
     ToolSpec(
         "act",
-        'Run Freefall command lines in order (click @"target", type "text", press KEY, scroll, wait). Use @"description" or a find ref instead of coordinates.',
+        'Run Freefall command lines in order (click @"target", type "text", press KEY, scroll down, open "App", wait). Use @"description" or a find ref instead of coordinates.',
         {
             "type": "object",
             "properties": {
@@ -127,6 +135,7 @@ REF = re.compile(r'(?:(?<=^)|(?<=[\s(,]))@(?:"([^"]+)"|\'([^\']+)\'|(t\d+)\b)')
 # Guide's `point` (it shows a place, never acts), whose target is only the
 # word right after it: `point "instruction"` is text and stays verbatim.
 REF_VERBS = POINTER | {"point"}
+_SCROLL_CHROME_TARGET = re.compile(r"\b(?:tab|toolbar|text\s+field|search\s+field|address\s+bar|textbox)\b", re.IGNORECASE)
 RAW_TOLERANCE_PX = 16
 
 
@@ -694,6 +703,21 @@ class LiveAgent:
         m_verb = _VERB.match(line)
         verb = VERB_ALIASES.get(m_verb.group(1).lower(), m_verb.group(1).lower()) if m_verb else ""
         resolved = line
+        frame = self.s.ring.newest()
+        page_aimed = False
+        if verb == "scroll":
+            # The line grammar has coordinates, not `scroll down`: Live's
+            # prompt offers that form, so turn it into a page-area scroll
+            # instead of rejecting it or sending it to the tab strip (#3026).
+            direction = re.fullmatch(
+                r"(?:[-*•>]+\s*|\d+[.)]\s+|`+)?scroll\s+(down|up)\s*", line.strip().strip("`"), re.IGNORECASE
+            )
+            if direction:
+                if frame is None:
+                    return None, "no screen frame"
+                dy = 600 if direction.group(1).lower() == "down" else -600
+                resolved = f"scroll {frame.width // 2} {frame.height // 2} 0 {dy}"
+                page_aimed = True
         if verb in REF_VERBS and REF.search(resolved):
             parts: list[str] = []
             pos = 0
@@ -703,26 +727,56 @@ class LiveAgent:
                     continue
                 parts.append(resolved[pos : m.start()])
                 desc = m.group(1) or m.group(2)
-                if desc:
+                page_target = bool(
+                    verb == "scroll"
+                    and desc
+                    and (
+                        _SCROLL_CHROME_TARGET.search(desc)
+                        or re.sub(r"^(?:the|this|my)\s+", "", desc.strip().lower())
+                        in {"page", "web page", "browser page", "web area", "content area"}
+                    )
+                )
+                if desc and not page_target:
                     f = await self.resolver.find(desc)
                     if f is None:
                         return None, f"could not find {desc!r} on screen"
                     self._ref(f)
+                elif desc:
+                    f = None
                 else:
                     f = self.refs.get(m.group(3))
                     if f is None:
                         return None, f"unknown ref {m.group(3)}"
-                parts.append(f"{f.x} {f.y}")
+                if page_target or (verb == "scroll" and f is not None and f.role in SCROLL_AVOID_ROLES):
+                    # A tab, toolbar or text field under the pointer moves the
+                    # chrome or a caret, not the page (#3026). Keep the ref for
+                    # other verbs, but aim this scroll at the page area.
+                    if frame is None:
+                        frame = self.s.ring.newest()
+                    if frame is None:
+                        return None, "no screen frame"
+                    parts.append(f"{frame.width // 2} {frame.height // 2}")
+                    page_aimed = True
+                else:
+                    parts.append(f"{f.x} {f.y}")
                 pos = m.end()
             parts.append(resolved[pos:])
             resolved = "".join(parts)
-        frame = self.s.ring.newest()
+        if frame is None:
+            frame = self.s.ring.newest()
         p = parse_line(resolved, width=frame.width if frame else None, height=frame.height if frame else None)
         if isinstance(p, Rejected):
             return None, f"bad line {line!r}: {p.reason}"
         if p is None:
             return None, f"not a command: {line!r}"
-        if p.verb in POINTER:
+        if page_aimed and isinstance(p, Command) and p.verb == "scroll":
+            # A page-area scroll must actually move the page: a model-written
+            # dy of 0–5 px is invisible (#3026's old prompt example).
+            dy = int(p.args.get("dy") or 0)
+            if abs(dy) < 600:
+                p.args["dy"] = 600 if dy >= 0 else -600
+            resolved = f"scroll {p.args['x']} {p.args['y']} {p.args['dx']} {p.args['dy']}"
+        if p.verb in POINTER and not page_aimed:
             pts = (
                 [(p.args["x1"], p.args["y1"]), (p.args["x2"], p.args["y2"])]
                 if p.verb == "drag"
@@ -735,6 +789,14 @@ class LiveAgent:
                 if not near:
                     return None, f'{line!r}: use @"description" or a find ref, not raw coordinates'
         return resolved, None
+
+    async def _scroll_changed(self, before: Frame) -> bool:
+        """Whether a newer changed frame shows a reaction to a scroll."""
+        after = await self.s.ring.wait_for(
+            lambda f: f.seq > before.seq and f.changed and f.jpeg != before.jpeg,
+            timeout=SCROLL_VERIFY_S,
+        )
+        return after is not None
 
     async def tool_act(self, lines: list[str] | str = ()) -> dict:
         if isinstance(lines, str):
@@ -766,8 +828,22 @@ class LiveAgent:
                     resolved, err = await self._resolve_line(line.strip())
                     if err:
                         return {"ok": False, "done": done, "error": err}
+                    frame = self.s.ring.newest()
+                    parsed = parse_line(
+                        resolved, width=frame.width if frame else None, height=frame.height if frame else None
+                    )
+                    before = frame if frame is not None and isinstance(parsed, Command) and parsed.verb == "scroll" else None
                     out = await self.s.live_act([resolved])
                     status = out[-1] if out else "no result"
+                    if (
+                        out
+                        and before is not None
+                        and getattr(self.s, "mode", "drive") not in {"dry-run", "guide"}
+                        and not act_failed(status)
+                        and not await self._scroll_changed(before)
+                    ):
+                        status = "error: scroll did not change the screen; the page may be at its end"
+                        out[-1] = status
                     done.append(status)
                     self.last_act_t = self.s.clock.now()
                     if act_failed(status):
