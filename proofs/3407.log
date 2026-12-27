@@ -1,0 +1,15 @@
+$ .venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3402_3406_3407.py -k client_state
+============================= test session starts ==============================
+platform linux -- Python 3.11.2, pytest-9.2.0, pluggy-1.7.0 -- /home/user/freefall/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/user/freefall
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 9 items / 7 deselected / 2 selected                                  
+
+tests/test_issue_3402_3406_3407.py::test_client_state_key_set_matches_the_protocol_schema PASSED [ 50%]
+tests/test_issue_3402_3406_3407.py::test_client_state_drops_undeclared_keys PASSED [100%]
+
+======================= 2 passed, 7 deselected in 0.35s ========================
+
+PROOF_EXIT=0

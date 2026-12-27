@@ -1,0 +1,15 @@
+$ .venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3342_3351.py -k doctor_checks_only
+============================= test session starts ==============================
+platform linux -- Python 3.11.2, pytest-9.2.0, pluggy-1.7.0 -- /home/user/freefall/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/user/freefall
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 6 items / 4 deselected / 2 selected                                  
+
+tests/test_issue_3342_3351.py::test_doctor_checks_only_the_selected_port_and_does_not_claim_freefall[linux] PASSED                                                                               [ 50%]
+tests/test_issue_3342_3351.py::test_doctor_checks_only_the_selected_port_and_does_not_claim_freefall[win32] PASSED                                                                               [100%]
+
+======================= 2 passed, 4 deselected in 0.31s ========================
+
+PROOF_EXIT=0

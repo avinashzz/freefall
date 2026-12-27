@@ -1,0 +1,17 @@
+$ .venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3265.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.2, pytest-9.2.0, pluggy-1.7.0 -- /home/user/freefall/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/user/freefall
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collecting 4 items                                                             collected 4 items                                                              
+
+tests/test_issue_3265.py::test_timings_only_schema_keeps_clocks_counts_and_fixed_labels PASSED [ 25%]
+tests/test_issue_3265.py::test_full_telemetry_remains_the_default PASSED [ 50%]
+tests/test_issue_3265.py::test_session_timings_only_does_not_change_the_client_answer PASSED [ 75%]
+tests/test_issue_3265.py::test_timings_only_is_an_explicit_config_and_serve_option PASSED [100%]
+
+============================== 4 passed in 0.64s ===============================
+
+PROOF_EXIT=0

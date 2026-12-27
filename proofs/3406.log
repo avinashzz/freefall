@@ -1,0 +1,18 @@
+$ .venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3402_3406_3407.py -k readiness
+============================= test session starts ==============================
+platform linux -- Python 3.11.2, pytest-9.2.0, pluggy-1.7.0 -- /home/user/freefall/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/user/freefall
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 9 items / 4 deselected / 5 selected                                  
+
+tests/test_issue_3402_3406_3407.py::test_doctor_readiness_rejects_multiline_display_fields[checked_at] PASSED [ 20%]
+tests/test_issue_3402_3406_3407.py::test_doctor_readiness_rejects_multiline_display_fields[app_path] PASSED [ 40%]
+tests/test_issue_3402_3406_3407.py::test_doctor_readiness_rejects_multiline_display_fields[microphone] PASSED [ 60%]
+tests/test_issue_3402_3406_3407.py::test_doctor_readiness_rejects_multiline_display_fields[talk_shortcut_problem] PASSED [ 80%]
+tests/test_issue_3402_3406_3407.py::test_doctor_readiness_still_accepts_single_line_fields PASSED [100%]
+
+======================= 5 passed, 4 deselected in 0.39s ========================
+
+PROOF_EXIT=0

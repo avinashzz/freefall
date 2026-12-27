@@ -1,0 +1,17 @@
+$ .venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3292.py tests/test_server.py::test_brain_rejects_browser_origins_and_bad_handshakes
+============================= test session starts ==============================
+platform linux -- Python 3.11.2, pytest-9.2.0, pluggy-1.7.0 -- /home/user/freefall/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/user/freefall
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collecting 1 item                                                              collected 4 items                                                              
+
+tests/test_issue_3292.py::test_in_session_timeout_is_not_bad_event_and_session_stays_open PASSED [ 25%]
+tests/test_issue_3292.py::test_in_session_index_error_is_nonfatal PASSED [ 50%]
+tests/test_issue_3292.py::test_empty_timeout_has_a_safe_message PASSED   [ 75%]
+tests/test_server.py::test_brain_rejects_browser_origins_and_bad_handshakes PASSED [100%]
+
+============================== 4 passed in 0.87s ===============================
+
+PROOF_EXIT=0

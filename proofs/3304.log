@@ -1,0 +1,16 @@
+$ .venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3304_3301.py -k first_action
+============================= test session starts ==============================
+platform linux -- Python 3.11.2, pytest-9.2.0, pluggy-1.7.0 -- /home/user/freefall/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/user/freefall
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 7 items / 4 deselected / 3 selected                                  
+
+tests/test_issue_3304_3301.py::test_first_action_keeps_session_round_trip_without_a_post_estimate PASSED [ 33%]
+tests/test_issue_3304_3301.py::test_first_action_valid_post_estimate_keeps_both_splits PASSED [ 66%]
+tests/test_issue_3304_3301.py::test_first_action_late_post_estimate_does_not_invent_a_negative_split PASSED [100%]
+
+======================= 3 passed, 4 deselected in 0.26s ========================
+
+PROOF_EXIT=0

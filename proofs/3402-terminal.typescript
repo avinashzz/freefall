@@ -1,0 +1,17 @@
+Script started on 2026-12-27 05:54:11+00:00 [COMMAND=".venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3402_3406_3407.py -k vercel; rc=$?; printf "\nPROOF_EXIT=%s\n" "$rc"; exit "$rc"" <not executed on terminal>]
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.11.2, pytest-9.2.0, pluggy-1.7.0 -- /home/user/freefall/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/user/freefall
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+[1mcollecting ... [0m[1mcollected 9 items / 7 deselected / 2 selected                                  [0m
+
+tests/test_issue_3402_3406_3407.py::test_vercel_recovers_when_tool_call_index_is_null_or_non_numeric [32mPASSED[0m[32m [ 50%][0m
+tests/test_issue_3402_3406_3407.py::test_vercel_absent_index_does_not_collide_with_sparse_indices [32mPASSED[0m[32m [100%][0m
+
+[32m======================= [32m[1m2 passed[0m, [33m7 deselected[0m[32m in 0.35s[0m[32m ========================[0m
+
+PROOF_EXIT=0
+
+Script done on 2026-12-27 05:54:12+00:00 [COMMAND_EXIT_CODE="0"]

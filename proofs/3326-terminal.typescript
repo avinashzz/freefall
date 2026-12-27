@@ -1,0 +1,16 @@
+Script started on 2026-12-27 05:54:02+00:00 [COMMAND=".venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3326.py; rc=$?; printf "\nPROOF_EXIT=%s\n" "$rc"; exit "$rc"" <not executed on terminal>]
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.11.2, pytest-9.2.0, pluggy-1.7.0 -- /home/user/freefall/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/user/freefall
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+[1mcollecting ... [0m[1mcollecting 1 item                                                              [0m[1mcollected 1 item                                                               [0m
+
+tests/test_issue_3326.py::test_invalid_mcp_arguments_are_rejected_before_bridge_and_empty_decide_succeeds [32mPASSED[0m[32m [100%][0m
+
+[32m============================== [32m[1m1 passed[0m[32m in 0.91s[0m[32m ===============================[0m
+
+PROOF_EXIT=0
+
+Script done on 2026-12-27 05:54:03+00:00 [COMMAND_EXIT_CODE="0"]

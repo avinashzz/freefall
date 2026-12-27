@@ -1,0 +1,14 @@
+$ .venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3326.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.2, pytest-9.2.0, pluggy-1.7.0 -- /home/user/freefall/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/user/freefall
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collecting 1 item                                                              collected 1 item                                                               
+
+tests/test_issue_3326.py::test_invalid_mcp_arguments_are_rejected_before_bridge_and_empty_decide_succeeds PASSED [100%]
+
+============================== 1 passed in 0.91s ===============================
+
+PROOF_EXIT=0
