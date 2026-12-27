@@ -1,0 +1,18 @@
+$ .venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3359_3333.py -k 'seekable or forward_only'
+============================= test session starts ==============================
+platform linux -- Python 3.11.2, pytest-9.2.0, pluggy-1.7.0 -- /home/user/freefall/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/user/freefall
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 10 items / 5 deselected / 5 selected                                 
+
+tests/test_issue_3359_3333.py::test_seekable_wav_reads_only_tail_and_requested_block[first-block-1] PASSED [ 20%]
+tests/test_issue_3359_3333.py::test_seekable_wav_reads_only_tail_and_requested_block[first-block-2] PASSED [ 40%]
+tests/test_issue_3359_3333.py::test_seekable_wav_reads_only_tail_and_requested_block[cancel-before-first-1] PASSED [ 60%]
+tests/test_issue_3359_3333.py::test_seekable_wav_reads_only_tail_and_requested_block[cancel-before-first-2] PASSED [ 80%]
+tests/test_issue_3359_3333.py::test_forward_only_input_still_validates_the_whole_file PASSED [100%]
+
+======================= 5 passed, 5 deselected in 0.28s ========================
+
+PROOF_EXIT=0

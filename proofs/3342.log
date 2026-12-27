@@ -1,0 +1,17 @@
+$ .venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3342_3351.py -k 'not doctor_checks_only'
+============================= test session starts ==============================
+platform linux -- Python 3.11.2, pytest-9.2.0, pluggy-1.7.0 -- /home/user/freefall/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/user/freefall
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 6 items / 2 deselected / 4 selected                                  
+
+tests/test_issue_3342_3351.py::test_ping_spec_alone_explains_opt_in_and_sends_nothing PASSED                                                                                                     [ 25%]
+tests/test_issue_3342_3351.py::test_ping_with_no_eligible_targets_is_not_all_good PASSED                                                                                                         [ 50%]
+tests/test_issue_3342_3351.py::test_selected_local_ollama_model_is_an_automatic_ping_target PASSED [ 75%]
+tests/test_issue_3342_3351.py::test_local_ping_selection_does_not_require_a_canonical_vendor_entry PASSED [100%]
+
+======================= 4 passed, 2 deselected in 0.25s ========================
+
+PROOF_EXIT=0

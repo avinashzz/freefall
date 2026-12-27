@@ -1,0 +1,19 @@
+Script started on 2026-12-27 05:54:04+00:00 [COMMAND=".venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3342_3351.py -k 'not doctor_checks_only'; rc=$?; printf "\nPROOF_EXIT=%s\n" "$rc"; exit "$rc"" <not executed on terminal>]
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.11.2, pytest-9.2.0, pluggy-1.7.0 -- /home/user/freefall/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/user/freefall
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+[1mcollecting ... [0m[1mcollected 6 items / 2 deselected / 4 selected                                  [0m
+
+tests/test_issue_3342_3351.py::test_ping_spec_alone_explains_opt_in_and_sends_nothing [32mPASSED[0m[32m                                                                                                     [ 25%][0m
+tests/test_issue_3342_3351.py::test_ping_with_no_eligible_targets_is_not_all_good [32mPASSED[0m[32m                                                                                                         [ 50%][0m
+tests/test_issue_3342_3351.py::test_selected_local_ollama_model_is_an_automatic_ping_target [32mPASSED[0m[32m [ 75%][0m
+tests/test_issue_3342_3351.py::test_local_ping_selection_does_not_require_a_canonical_vendor_entry [32mPASSED[0m[32m [100%][0m
+
+[32m======================= [32m[1m4 passed[0m, [33m2 deselected[0m[32m in 0.25s[0m[32m ========================[0m
+
+PROOF_EXIT=0
+
+Script done on 2026-12-27 05:54:05+00:00 [COMMAND_EXIT_CODE="0"]

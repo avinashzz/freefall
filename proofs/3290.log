@@ -1,0 +1,21 @@
+$ .venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3290.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.2, pytest-9.2.0, pluggy-1.7.0 -- /home/user/freefall/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/user/freefall
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collecting 8 items                                                             collected 8 items                                                              
+
+tests/test_issue_3290.py::test_text_only_decider_returns_actionable_mcp_error[white-local] PASSED [ 12%]
+tests/test_issue_3290.py::test_text_only_decider_returns_actionable_mcp_error[white-heuristic] PASSED [ 25%]
+tests/test_issue_3290.py::test_text_only_decider_returns_actionable_mcp_error[white-none] PASSED [ 37%]
+tests/test_issue_3290.py::test_text_only_decider_returns_actionable_mcp_error[black-local] PASSED [ 50%]
+tests/test_issue_3290.py::test_text_only_decider_returns_actionable_mcp_error[black-heuristic] PASSED [ 62%]
+tests/test_issue_3290.py::test_text_only_decider_returns_actionable_mcp_error[black-none] PASSED [ 75%]
+tests/test_issue_3290.py::test_first_local_question_is_refused_before_capture_or_decider_construction PASSED [ 87%]
+tests/test_issue_3290.py::test_fake_decider_keeps_existing_mcp_behavior PASSED [100%]
+
+============================== 8 passed in 0.96s ===============================
+
+PROOF_EXIT=0

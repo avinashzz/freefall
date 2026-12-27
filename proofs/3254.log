@@ -1,0 +1,28 @@
+$ .venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3254.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.2, pytest-9.2.0, pluggy-1.7.0 -- /home/user/freefall/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/user/freefall
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 15 items                                                             
+
+tests/test_issue_3254.py::test_credential_names_include_passwd_and_separated_spellings[passwd] PASSED [  6%]
+tests/test_issue_3254.py::test_credential_names_include_passwd_and_separated_spellings[passwd1] PASSED [ 13%]
+tests/test_issue_3254.py::test_credential_names_include_passwd_and_separated_spellings[txtPasswd] PASSED [ 20%]
+tests/test_issue_3254.py::test_credential_names_include_passwd_and_separated_spellings[user_passwd] PASSED [ 26%]
+tests/test_issue_3254.py::test_credential_names_include_passwd_and_separated_spellings[passwdField] PASSED [ 33%]
+tests/test_issue_3254.py::test_credential_names_include_passwd_and_separated_spellings[Pass code] PASSED [ 40%]
+tests/test_issue_3254.py::test_credential_names_include_passwd_and_separated_spellings[pass-phrase] PASSED [ 46%]
+tests/test_issue_3254.py::test_credential_names_include_passwd_and_separated_spellings[Pass-wort] PASSED [ 53%]
+tests/test_issue_3254.py::test_navigation_nouns_stay_masked_after_widening[Passwords] PASSED [ 60%]
+tests/test_issue_3254.py::test_navigation_nouns_stay_masked_after_widening[Passcodes] PASSED [ 66%]
+tests/test_issue_3254.py::test_navigation_nouns_stay_masked_after_widening[Pass Codes] PASSED [ 73%]
+tests/test_issue_3254.py::test_navigation_nouns_stay_masked_after_widening[Pass words] PASSED [ 80%]
+tests/test_issue_3254.py::test_navigation_nouns_stay_masked_after_widening[Pass-Codes] PASSED [ 86%]
+tests/test_issue_3254.py::test_navigation_nouns_stay_masked_after_widening[Pass-Words] PASSED [ 93%]
+tests/test_issue_3254.py::test_unrelated_field_name_does_not_start_asking PASSED [100%]
+
+============================== 15 passed in 0.20s ==============================
+
+PROOF_EXIT=0

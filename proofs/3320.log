@@ -1,0 +1,25 @@
+$ .venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3320.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.2, pytest-9.2.0, pluggy-1.7.0 -- /home/user/freefall/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/user/freefall
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 12 items                                                             
+
+tests/test_issue_3320.py::test_compatible_deepseek_rates_keep_the_original_samples[8000] PASSED [  8%]
+tests/test_issue_3320.py::test_compatible_deepseek_rates_keep_the_original_samples[16000] PASSED [ 16%]
+tests/test_issue_3320.py::test_compatible_deepseek_rates_keep_the_original_samples[22050] PASSED [ 25%]
+tests/test_issue_3320.py::test_compatible_deepseek_rates_keep_the_original_samples[24000] PASSED [ 33%]
+tests/test_issue_3320.py::test_compatible_deepseek_rates_keep_the_original_samples[32000] PASSED [ 41%]
+tests/test_issue_3320.py::test_compatible_deepseek_rates_keep_the_original_samples[44100] PASSED [ 50%]
+tests/test_issue_3320.py::test_compatible_deepseek_rates_keep_the_original_samples[48000] PASSED [ 58%]
+tests/test_issue_3320.py::test_incompatible_deepseek_rates_are_converted_locally_once[11025] PASSED [ 66%]
+tests/test_issue_3320.py::test_incompatible_deepseek_rates_are_converted_locally_once[96000] PASSED [ 75%]
+tests/test_issue_3320.py::test_malformed_pcm_is_rejected_before_http[-16000] PASSED [ 83%]
+tests/test_issue_3320.py::test_malformed_pcm_is_rejected_before_http[\x00-16000] PASSED [ 91%]
+tests/test_issue_3320.py::test_malformed_pcm_is_rejected_before_http[\x00\x00-0] PASSED [100%]
+
+============================== 12 passed in 0.23s ==============================
+
+PROOF_EXIT=0

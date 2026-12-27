@@ -1,0 +1,18 @@
+$ .venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3359_3333.py -k extensible
+============================= test session starts ==============================
+platform linux -- Python 3.11.2, pytest-9.2.0, pluggy-1.7.0 -- /home/user/freefall/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/user/freefall
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 10 items / 5 deselected / 5 selected                                 
+
+tests/test_issue_3359_3333.py::test_extensible_pcm16_matches_standard_pcm_samples PASSED [ 20%]
+tests/test_issue_3359_3333.py::test_extensible_rejects_float_and_unsupported_depths[kwargs0] PASSED [ 40%]
+tests/test_issue_3359_3333.py::test_extensible_rejects_float_and_unsupported_depths[kwargs1] PASSED [ 60%]
+tests/test_issue_3359_3333.py::test_extensible_rejects_float_and_unsupported_depths[kwargs2] PASSED [ 80%]
+tests/test_issue_3359_3333.py::test_extensible_truncated_frame_is_rejected PASSED [100%]
+
+======================= 5 passed, 5 deselected in 0.22s ========================
+
+PROOF_EXIT=0

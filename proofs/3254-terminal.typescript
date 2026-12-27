@@ -1,0 +1,30 @@
+Script started on 2026-12-27 05:53:50+00:00 [COMMAND=".venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3254.py; rc=$?; printf "\nPROOF_EXIT=%s\n" "$rc"; exit "$rc"" <not executed on terminal>]
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.11.2, pytest-9.2.0, pluggy-1.7.0 -- /home/user/freefall/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/user/freefall
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+[1mcollecting ... [0m[1mcollected 15 items                                                             [0m
+
+tests/test_issue_3254.py::test_credential_names_include_passwd_and_separated_spellings[passwd] [32mPASSED[0m[32m [  6%][0m
+tests/test_issue_3254.py::test_credential_names_include_passwd_and_separated_spellings[passwd1] [32mPASSED[0m[32m [ 13%][0m
+tests/test_issue_3254.py::test_credential_names_include_passwd_and_separated_spellings[txtPasswd] [32mPASSED[0m[32m [ 20%][0m
+tests/test_issue_3254.py::test_credential_names_include_passwd_and_separated_spellings[user_passwd] [32mPASSED[0m[32m [ 26%][0m
+tests/test_issue_3254.py::test_credential_names_include_passwd_and_separated_spellings[passwdField] [32mPASSED[0m[32m [ 33%][0m
+tests/test_issue_3254.py::test_credential_names_include_passwd_and_separated_spellings[Pass code] [32mPASSED[0m[32m [ 40%][0m
+tests/test_issue_3254.py::test_credential_names_include_passwd_and_separated_spellings[pass-phrase] [32mPASSED[0m[32m [ 46%][0m
+tests/test_issue_3254.py::test_credential_names_include_passwd_and_separated_spellings[Pass-wort] [32mPASSED[0m[32m [ 53%][0m
+tests/test_issue_3254.py::test_navigation_nouns_stay_masked_after_widening[Passwords] [32mPASSED[0m[32m [ 60%][0m
+tests/test_issue_3254.py::test_navigation_nouns_stay_masked_after_widening[Passcodes] [32mPASSED[0m[32m [ 66%][0m
+tests/test_issue_3254.py::test_navigation_nouns_stay_masked_after_widening[Pass Codes] [32mPASSED[0m[32m [ 73%][0m
+tests/test_issue_3254.py::test_navigation_nouns_stay_masked_after_widening[Pass words] [32mPASSED[0m[32m [ 80%][0m
+tests/test_issue_3254.py::test_navigation_nouns_stay_masked_after_widening[Pass-Codes] [32mPASSED[0m[32m [ 86%][0m
+tests/test_issue_3254.py::test_navigation_nouns_stay_masked_after_widening[Pass-Words] [32mPASSED[0m[32m [ 93%][0m
+tests/test_issue_3254.py::test_unrelated_field_name_does_not_start_asking [32mPASSED[0m[32m [100%][0m
+
+[32m============================== [32m[1m15 passed[0m[32m in 0.20s[0m[32m ==============================[0m
+
+PROOF_EXIT=0
+
+Script done on 2026-12-27 05:53:51+00:00 [COMMAND_EXIT_CODE="0"]

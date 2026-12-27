@@ -1,0 +1,20 @@
+Script started on 2026-12-27 05:54:10+00:00 [COMMAND=".venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3359_3333.py -k 'seekable or forward_only'; rc=$?; printf "\nPROOF_EXIT=%s\n" "$rc"; exit "$rc"" <not executed on terminal>]
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.11.2, pytest-9.2.0, pluggy-1.7.0 -- /home/user/freefall/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/user/freefall
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+[1mcollecting ... [0m[1mcollected 10 items / 5 deselected / 5 selected                                 [0m
+
+tests/test_issue_3359_3333.py::test_seekable_wav_reads_only_tail_and_requested_block[first-block-1] [32mPASSED[0m[32m [ 20%][0m
+tests/test_issue_3359_3333.py::test_seekable_wav_reads_only_tail_and_requested_block[first-block-2] [32mPASSED[0m[32m [ 40%][0m
+tests/test_issue_3359_3333.py::test_seekable_wav_reads_only_tail_and_requested_block[cancel-before-first-1] [32mPASSED[0m[32m [ 60%][0m
+tests/test_issue_3359_3333.py::test_seekable_wav_reads_only_tail_and_requested_block[cancel-before-first-2] [32mPASSED[0m[32m [ 80%][0m
+tests/test_issue_3359_3333.py::test_forward_only_input_still_validates_the_whole_file [32mPASSED[0m[32m [100%][0m
+
+[32m======================= [32m[1m5 passed[0m, [33m5 deselected[0m[32m in 0.28s[0m[32m ========================[0m
+
+PROOF_EXIT=0
+
+Script done on 2026-12-27 05:54:11+00:00 [COMMAND_EXIT_CODE="0"]

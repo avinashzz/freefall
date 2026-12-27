@@ -1,0 +1,17 @@
+$ .venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3304_3301.py -k gemini_type
+============================= test session starts ==============================
+platform linux -- Python 3.11.2, pytest-9.2.0, pluggy-1.7.0 -- /home/user/freefall/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/user/freefall
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 7 items / 3 deselected / 4 selected                                  
+
+tests/test_issue_3304_3301.py::test_gemini_type_commands_preserve_crlf_across_chunk_boundaries[\r\nnext-expected0] PASSED [ 25%]
+tests/test_issue_3304_3301.py::test_gemini_type_commands_preserve_crlf_across_chunk_boundaries[\r\n\nnext-expected1] PASSED [ 50%]
+tests/test_issue_3304_3301.py::test_gemini_type_commands_preserve_crlf_across_chunk_boundaries[\r\n-expected2] PASSED [ 75%]
+tests/test_issue_3304_3301.py::test_gemini_type_commands_preserve_crlf_across_chunk_boundaries[\nnext-expected3] PASSED [100%]
+
+======================= 4 passed, 3 deselected in 0.23s ========================
+
+PROOF_EXIT=0

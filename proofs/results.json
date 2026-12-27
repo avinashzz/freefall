@@ -1,0 +1,178 @@
+[
+  {
+    "id": "3254",
+    "title": "#3254 credential-name safety",
+    "command": ".venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3254.py",
+    "exit_code": 0,
+    "passed": true,
+    "duration_seconds": 1.22,
+    "log": "3254.log",
+    "recording": "3254-recording.gif",
+    "terminal_typescript": "3254-terminal.typescript"
+  },
+  {
+    "id": "3265",
+    "title": "#3265 timings-only telemetry",
+    "command": ".venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3265.py",
+    "exit_code": 0,
+    "passed": true,
+    "duration_seconds": 1.58,
+    "log": "3265.log",
+    "recording": "3265-recording.gif",
+    "terminal_typescript": "3265-terminal.typescript"
+  },
+  {
+    "id": "3290",
+    "title": "#3290 text-only MCP screen decision",
+    "command": ".venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3290.py",
+    "exit_code": 0,
+    "passed": true,
+    "duration_seconds": 2.44,
+    "log": "3290.log",
+    "recording": "3290-recording.gif",
+    "terminal_typescript": "3290-terminal.typescript"
+  },
+  {
+    "id": "3292",
+    "title": "#3292 WebSocket exception scope",
+    "command": ".venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3292.py tests/test_server.py::test_brain_rejects_browser_origins_and_bad_handshakes",
+    "exit_code": 0,
+    "passed": true,
+    "duration_seconds": 2.15,
+    "log": "3292.log",
+    "recording": "3292-recording.gif",
+    "terminal_typescript": "3292-terminal.typescript"
+  },
+  {
+    "id": "3304",
+    "title": "#3304 Live action timing marks",
+    "command": ".venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3304_3301.py -k first_action",
+    "exit_code": 0,
+    "passed": true,
+    "duration_seconds": 1.56,
+    "log": "3304.log",
+    "recording": "3304-recording.gif",
+    "terminal_typescript": "3304-terminal.typescript"
+  },
+  {
+    "id": "3301",
+    "title": "#3301 Gemini CRLF chunk boundaries",
+    "command": ".venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3304_3301.py -k gemini_type",
+    "exit_code": 0,
+    "passed": true,
+    "duration_seconds": 1.29,
+    "log": "3301.log",
+    "recording": "3301-recording.gif",
+    "terminal_typescript": "3301-terminal.typescript"
+  },
+  {
+    "id": "3320",
+    "title": "#3320 DeepSeek WAV handling",
+    "command": ".venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3320.py",
+    "exit_code": 0,
+    "passed": true,
+    "duration_seconds": 1.27,
+    "log": "3320.log",
+    "recording": "3320-recording.gif",
+    "terminal_typescript": "3320-terminal.typescript"
+  },
+  {
+    "id": "3326",
+    "title": "#3326 MCP argument validation",
+    "command": ".venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3326.py",
+    "exit_code": 0,
+    "passed": true,
+    "duration_seconds": 2.18,
+    "log": "3326.log",
+    "recording": "3326-recording.gif",
+    "terminal_typescript": "3326-terminal.typescript"
+  },
+  {
+    "id": "3342",
+    "title": "#3342 doctor ping selection",
+    "command": ".venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3342_3351.py -k 'not doctor_checks_only'",
+    "exit_code": 0,
+    "passed": true,
+    "duration_seconds": 1.77,
+    "log": "3342.log",
+    "recording": "3342-recording.gif",
+    "terminal_typescript": "3342-terminal.typescript"
+  },
+  {
+    "id": "3351",
+    "title": "#3351 selected brain port",
+    "command": ".venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3342_3351.py -k doctor_checks_only",
+    "exit_code": 0,
+    "passed": true,
+    "duration_seconds": 1.39,
+    "log": "3351.log",
+    "recording": "3351-recording.gif",
+    "terminal_typescript": "3351-terminal.typescript"
+  },
+  {
+    "id": "3355",
+    "title": "#3355 bounded CLI voice history",
+    "command": ".venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3355.py",
+    "exit_code": 0,
+    "passed": true,
+    "duration_seconds": 1.67,
+    "log": "3355.log",
+    "recording": "3355-recording.gif",
+    "terminal_typescript": "3355-terminal.typescript"
+  },
+  {
+    "id": "3359",
+    "title": "#3359 extensible PCM16 WAV input",
+    "command": ".venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3359_3333.py -k extensible",
+    "exit_code": 0,
+    "passed": true,
+    "duration_seconds": 1.15,
+    "log": "3359.log",
+    "recording": "3359-recording.gif",
+    "terminal_typescript": "3359-terminal.typescript"
+  },
+  {
+    "id": "3333",
+    "title": "#3333 bounded seekable playback",
+    "command": ".venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3359_3333.py -k 'seekable or forward_only'",
+    "exit_code": 0,
+    "passed": true,
+    "duration_seconds": 1.28,
+    "log": "3333.log",
+    "recording": "3333-recording.gif",
+    "terminal_typescript": "3333-terminal.typescript"
+  },
+  {
+    "id": "3402",
+    "title": "#3402 Vercel tool-call indices",
+    "command": ".venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3402_3406_3407.py -k vercel",
+    "exit_code": 0,
+    "passed": true,
+    "duration_seconds": 1.55,
+    "log": "3402.log",
+    "recording": "3402-recording.gif",
+    "terminal_typescript": "3402-terminal.typescript"
+  },
+  {
+    "id": "3406",
+    "title": "#3406 doctor readiness fields",
+    "command": ".venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3402_3406_3407.py -k readiness",
+    "exit_code": 0,
+    "passed": true,
+    "duration_seconds": 1.53,
+    "log": "3406.log",
+    "recording": "3406-recording.gif",
+    "terminal_typescript": "3406-terminal.typescript"
+  },
+  {
+    "id": "3407",
+    "title": "#3407 client-state schema",
+    "command": ".venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3402_3406_3407.py -k client_state",
+    "exit_code": 0,
+    "passed": true,
+    "duration_seconds": 1.49,
+    "log": "3407.log",
+    "recording": "3407-recording.gif",
+    "terminal_typescript": "3407-terminal.typescript"
+  }
+]

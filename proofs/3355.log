@@ -1,0 +1,16 @@
+$ .venv/bin/python -m pytest -o addopts= -vv tests/test_issue_3355.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.2, pytest-9.2.0, pluggy-1.7.0 -- /home/user/freefall/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/user/freefall
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 3 items                                                              
+
+tests/test_issue_3355.py::test_cli_bounds_unused_history_and_keeps_exact_failure_count PASSED [ 33%]
+tests/test_issue_3355.py::test_library_failure_history_is_unbounded_by_default PASSED [ 66%]
+tests/test_issue_3355.py::test_explicit_history_cap_does_not_change_lifetime_count PASSED [100%]
+
+============================== 3 passed in 0.35s ===============================
+
+PROOF_EXIT=0
