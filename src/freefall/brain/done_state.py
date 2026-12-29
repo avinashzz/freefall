@@ -42,31 +42,23 @@ if TYPE_CHECKING:
 SENT_BACK = 2  # planner dones sent back before the task ends as could not confirm
 
 _TIMER_TASK = re.compile(r"\b(?:timer|countdown|count\s+down)\b", re.IGNORECASE)
+_ONES = "one two three four five six seven eight nine".split()
+_TEENS = "ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
+_TENS = "twenty thirty forty fifty sixty seventy eighty ninety".split()
 _NUMBER_WORDS = {
     "a": 1,
     "an": 1,
-    "one": 1,
-    "two": 2,
-    "three": 3,
-    "four": 4,
-    "five": 5,
-    "six": 6,
-    "seven": 7,
-    "eight": 8,
-    "nine": 9,
-    "ten": 10,
-    "fifteen": 15,
-    "twenty": 20,
-    "thirty": 30,
-    "forty": 40,
-    "forty-five": 45,
-    "sixty": 60,
-    "ninety": 90,
+    **{word: n for n, word in enumerate(_ONES + _TEENS, 1)},
+    **{word: n * 10 for n, word in enumerate(_TENS, 2)},
 }
+# Match both words before the unit. Otherwise "twenty five minutes"
+# starts matching at "five" and a five-minute timer passes the check.
+_JOIN = r"(?:\s+|[-\u2010\u2011])"
+_COMPOUND = rf"(?:{'|'.join(_TENS)}){_JOIN}(?:{'|'.join(_ONES)})"
 _UNIT_S = {"h": 3600, "m": 60, "s": 1}
 _DURATION = re.compile(
-    r"(?<![\w.:])(\d+(?:\.\d+)?|" + "|".join(sorted(map(re.escape, _NUMBER_WORDS), key=len, reverse=True)) + r")"
-    r"(?:\s*|-)(h|hrs?|hours?|m|mins?|minutes?|s|secs?|seconds?)\b",
+    rf"(?<![\w.:])(\d+(?:\.\d+)?|{_COMPOUND}|{'|'.join(_NUMBER_WORDS)})"
+    r"(?:\s*|[-\u2010\u2011])(h|hrs?|hours?|m|mins?|minutes?|s|secs?|seconds?)\b",
     re.IGNORECASE,
 )
 _HALF_HOUR = re.compile(r"\bhalf\s+an?\s+hour\b", re.IGNORECASE)
@@ -86,7 +78,7 @@ def asked_duration(task: str) -> int | None:
         return None
     total = 1800 if _HALF_HOUR.search(task) else 0
     for number, unit in _DURATION.findall(_HALF_HOUR.sub(" ", task)):
-        n = float(number) if number[0].isdigit() else _NUMBER_WORDS[number.lower()]
+        n = float(number) if number[0].isdigit() else sum(_NUMBER_WORDS[w] for w in re.split(_JOIN, number.lower()))
         total += round(n * _UNIT_S[unit[0].lower()])
     return total or None
 

@@ -102,6 +102,20 @@ def test_tasks_that_set_no_timer_are_not_judged():
         assert done_state.timer_mismatch(task, [left("15:00")]) is None
 
 
+def test_timer_duration_does_not_drop_the_tens_before_the_unit():
+    cases = {
+        "set a twenty-five-minute timer": 1500,
+        "timer for twelve minutes": 720,
+        "timer for FORTY   FIVE minutes": 2700,
+        "start a twenty‑one second countdown": 21,
+        "timer for one hour and fifty two minutes": 6720,
+        "timer for ninety-nine seconds": 99,
+        "set a timer for 20 minutes and five seconds": 1205,
+    }
+    for task, seconds in cases.items():
+        assert done_state.asked_duration(task) == seconds, task
+
+
 WIFI = "open the Wi-Fi settings"
 SEARCH = dict(role="AXSearchField", placeholder="Search", value="Wi-Fi")
 SIDEBAR_WIFI = dict(role="AXStaticText", id="com.apple.wifi-settings-extension", value="Wi\u2011Fi")
@@ -253,12 +267,12 @@ def test_a_dated_reminder_or_a_reminder_with_no_time_asked_stands():
     assert done_state.judged(REMIND) and done_state.judged(WIFI) and not done_state.judged("remind me to call mum")
 
 
-def run(after, *, early=None, p=0.95):
+def run(after, *, early=None, p=0.95, minutes="5"):
     """Click Start, then done. After the click the client sends a frame and
     a table with the timer reading `after` (a list: one per click); the done
     turns repeat so a sent-back done can be written again."""
     decider = FakeDecider({"risk": 0, "step_done": p})
-    script = ["click 610 635\n", 'done "The 5 minute timer is running."\n'] * 3
+    script = ["click 610 635\n", f'done "The {minutes} minute timer is running."\n'] * 3
     cfg = {"early_done_threshold": early} if early is not None else {"early_done_threshold": None}
     brain, planner, _, _ = _live(script, decider=decider, **cfg)
     brain.elements = ElementStore()
@@ -285,7 +299,7 @@ def run(after, *, early=None, p=0.95):
         return res
 
     brain.executor.execute = execute
-    result = asyncio.run(brain.run(TASK))
+    result = asyncio.run(brain.run(f"set a timer for {minutes} minutes"))
     return result, planner, events
 
 
@@ -304,6 +318,17 @@ def test_a_written_done_on_a_15_minute_timer_is_sent_back_then_ends_not_done():
 def test_a_written_done_on_the_right_timer_is_done():
     result, _, events = run(["4:59"])
     assert result.status == "done" and result.summary == "The 5 minute timer is running.", result
+    assert [f["ok"] for k, f in events if k == "done_state"] == [True]
+
+
+def test_five_minutes_does_not_finish_a_twenty_five_minute_request():
+    result, _, _ = run(["4:58"], minutes="twenty five")
+    assert result.status == "unverified" and "not 25 minutes" in result.error, result
+
+
+def test_the_right_twenty_five_minute_timer_passes_on_the_first_try():
+    result, _, events = run(["24:58"], minutes="twenty-five")
+    assert result.status == "done", result
     assert [f["ok"] for k, f in events if k == "done_state"] == [True]
 
 
