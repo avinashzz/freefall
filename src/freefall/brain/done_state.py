@@ -291,8 +291,11 @@ def reminder_wrong_day(task: str, rows: list[dict], today: datetime.date | None 
 
 
 # The time a task asks for: "at 9 am", "9:30pm", "at 21:00", noon, midnight.
+# Start the AM/PM alternative at "at" too, or the 24-hour alternative
+# consumes "at 9:30" before the matcher reaches the "PM" in "at 9:30 PM".
 _ASKED_TIME = re.compile(
-    r"\b(\d{1,2})(?::(\d\d))?\s*([ap])\.?\s*m\b\.?|\bat\s+(\d{1,2}):(\d\d)\b|\b(noon|midnight)\b", re.IGNORECASE
+    r"\b(?:at\s+)?(\d{1,2})(?::(\d\d))?\s*([ap])\.?\s*m\b\.?|\bat\s+(\d{1,2}):(\d\d)\b|\b(noon|midnight)\b",
+    re.IGNORECASE,
 )
 # A time as Reminders shows it: "9:00 AM", "21:00".
 _SHOWN_TIME = re.compile(r"\b(\d{1,2}):(\d\d)(?:\s*([AP])\.?M\b)?", re.IGNORECASE)
