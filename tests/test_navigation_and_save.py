@@ -670,6 +670,61 @@ def test_browser_needs_each_requested_page_in_a_distinct_tab(title, path, expect
 
 
 @pytest.mark.parametrize(
+    "first,second,ok",
+    [
+        ("user-guide", "release-notes.html", True),
+        ("User%20Guide/", "Release%20Notes.htm", True),
+        ("user_guide", "release_notes", True),
+        ("user-guide", "notes-release", False),
+        ("user-guide", "release-notes-archive", False),
+        ("user-guide", "release%2Fnotes", False),
+        ("user-guide", "user-guide?next=release-notes", False),
+    ],
+)
+def test_multiword_tab_pages_match_each_title_to_a_distinct_page(first, second, ok):
+    root = "https://docs.example.org/"
+    tabs = [dict(ICON, n=i, role="AXTab", title=t) for i, t in enumerate(("User Guide", "Release Notes"), 12)]
+    result, _, _ = run(
+        "Open the user guide and release notes pages of docs.example.org in two tabs",
+        ["press #13\n", 'done "Opened both tabs."\n'],
+        [bar(root + first), *tabs],
+        [[bar(root + second), *tabs]],
+        app="Safari",
+    )
+    assert (result.status == "done") is ok, result
+
+
+@pytest.mark.parametrize("other,ok", [("user-guide", False), ("user_guide", True)])
+def test_multiword_tab_pages_cannot_share_one_slug(other, ok):
+    tabs = [dict(ICON, n=i, role="AXTab", title=t) for i, t in enumerate(("User Guide", "User-Guide"), 12)]
+    page = bar("https://docs.example.org/user-guide")
+    result, _, _ = run(
+        "Open the user guide and user-guide pages of docs.example.org in two tabs",
+        ["press #13\n", 'done "Opened both tabs."\n'],
+        [page, *tabs],
+        [[bar("https://docs.example.org/" + other), *tabs]],
+        app="Safari",
+    )
+    assert (result.status == "done") is ok, result
+
+
+@pytest.mark.parametrize(
+    "host,title",
+    [("other.example.org", "Release Notes"), ("docs.example.org", "Notes")],
+)
+def test_multiword_tab_pages_still_need_the_host_and_visible_titles(host, title):
+    tabs = [dict(ICON, n=i, role="AXTab", title=t) for i, t in enumerate(("User Guide", title), 12)]
+    result, _, _ = run(
+        "Open the user guide and release notes pages of docs.example.org in two tabs",
+        ["press #13\n", 'done "Opened both tabs."\n'],
+        [bar("https://docs.example.org/user-guide"), *tabs],
+        [[bar(f"https://{host}/release-notes"), *tabs]],
+        app="Safari",
+    )
+    assert result.status == "unverified", result
+
+
+@pytest.mark.parametrize(
     "mode,card,expected", [("3D mode", True, "unverified"), ("2D mode", False, "unverified"), ("2D mode", True, "done")]
 )
 def test_maps_needs_an_active_view_and_the_place_card(mode, card, expected):

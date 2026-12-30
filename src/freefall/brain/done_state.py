@@ -973,7 +973,7 @@ def _items(text: str) -> list[str]:
 
 
 def _tab_pages(brain: loop.Brain, match: re.Match, rows: list[dict]) -> bool:
-    from urllib.parse import urlsplit
+    from urllib.parse import unquote, urlsplit
     from ..instant import is_browser
     from . import table_proof
 
@@ -1005,9 +1005,17 @@ def _tab_pages(brain: loop.Brain, match: re.Match, rows: list[dict]) -> bool:
         except ValueError:
             continue
         if url.scheme in {"http", "https"} and url.netloc.casefold() == host:
-            page = url.path.rstrip("/").rsplit("/", 1)[-1].casefold()
-            seen.add(page.removesuffix(".html").removesuffix(".htm"))
-    return names <= seen
+            page = _flat(unquote(url.path.rstrip("/").rsplit("/", 1)[-1]))
+            seen.add(re.sub(r"\.html?$", "", page))
+    # Reserve literal matches first. A single /user-guide must not
+    # prove both "User Guide" and "User-Guide" in a two-tab task.
+    missing = names - seen
+    matched = set()
+    for page in seen - names:
+        matches = {name for name in missing if page in (name.replace(" ", "-"), name.replace(" ", "_"))}
+        if len(matches) == 1:
+            matched.update(matches)
+    return missing == matched
 
 
 def content_result(brain: loop.Brain) -> str | None:
