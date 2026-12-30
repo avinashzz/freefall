@@ -107,6 +107,7 @@ BACKS_OUT = re.compile(
     r"^(cancel|no|not now|don['’]?t\b.*|keep\b.*|close|back|dismiss|never mind|"
     r"cancelar|cerrar|no|annuler|fermer|non|abbrechen|schließen|nein|fechar|não|"
     r"отмена|отменить|закрыть|нет|إلغاء|الغاء|إغلاق|اغلاق|لا|रद्द करें|रद्द|बंद करें|नहीं|"
+    r"peruuta|sulje|ei|avbryt|stäng|nej|annuller|luk|lukk|nei|"
     r"取消|关闭|關閉|否|キャンセル|閉じる|いいえ|취소|닫기|아니요|아니오)$",
     re.I,
 )
@@ -138,6 +139,10 @@ _RISKY_WORDS = (
     "comprando|senhas|remover|removendo|"  # pt
     "usuń|usun|"  # pl: delete
     "invia|inviare|invialo|inviala|inviali|inviale|inviate|"  # it: send ("Invia", "Invia modulo")
+    "poista(?!\\s+käytöstä)(?!\\s+kaytosta)|lähetä|maksa|kirjaudu sisään|salasana|julkaise|"
+    "ta bort|skicka|köp|logga in|lösenord|publicera|"
+    "slet|betal|log ind|adgangskode|udgiv|"
+    "slett|kjøp|logg inn|passord|publiser|"  # fi, sv, da, no: send, delete, pay, buy, publish, sign in, password (#3598)
     # Moving to the trash or bin deletes, by its name in each language (the
     # bin's own name alone is a place, not an action).
     "move (?:it |them |this |these )?to (?:the )?(?:trash|(?:recycle |recycling )?bin)|"
@@ -188,7 +193,9 @@ RISKY_I18N_PLAIN = re.compile(
     "भेज|हटा|मिटा|डिलीट|खरीद|भुगतान|सबमिट|जमा करें|पासवर्ड|"
     "लॉग इन|लॉगिन|साइन इन|सदस्यता रद्द|अनसब्सक्राइब|ऑर्डर करें|ऑर्डर कर|चुका दो|चुकाओ|जमा कर|"  # hi
     "发送|删除|购买|付款|支付|发布|转账|提交|登录|登入|密码|退订|取消订阅|下单|移除|清空回收站|清空废纸篓|"
-    "發送|刪除|購買|轉帳|密碼|取消訂閱|"  # zh (simplified, traditional)
+    "格式化|答复|全部答复|发表|汇款|转帐|取消订单|取消会员|注销账户|"
+    "發送|刪除|購買|轉帳|密碼|取消訂閱|"
+    "發表|匯款|轉賬|取消訂單|取消會員|註銷帳戶|答覆|"  # zh (simplified, traditional) (#3648)
     "送信|送って|削除|購入|支払|投稿|送金|提出|ログイン|サインイン|パスワード|配信停止|購読解除|登録解除|"
     "注文する|注文を確定|注文確定|消去|"  # ja
     "보내|전송|삭제|구매|결제|게시|송금|제출|로그인|비밀번호|암호(?!화)|구독 취소|구독취소|수신 거부|수신거부|"
