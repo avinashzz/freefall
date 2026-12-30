@@ -819,6 +819,7 @@ _JSON_EDIT = re.compile(
 )
 _DIRTY = "the active editor document still has unsaved changes"
 _READBACK = "the saved editor document does not show the requested value"
+_OTHER_SETTINGS = "another setting changed or disappeared from the saved document"
 _SAVE_UNKNOWN = "the editor has not confirmed the save in the requested document"
 
 
@@ -829,6 +830,21 @@ def json_edit(task: str) -> re.Match | None:
 def _editor_field(elements: dict) -> dict | None:
     fields = [r for r in elements.values() if r.get("editor_file") and not r.get("covered") and not r.get("offscreen")]
     return fields[0] if len(fields) == 1 else None
+
+
+def _settings(text: str) -> dict:
+    import json
+
+    def unique(pairs: list[tuple]) -> dict:
+        obj = dict(pairs)
+        if len(obj) != len(pairs):
+            raise ValueError("ambiguous JSON key")
+        return obj
+
+    obj = json.loads(text, object_pairs_hook=unique)
+    if not isinstance(obj, dict):
+        raise ValueError("expected a JSON object")
+    return obj
 
 
 def editor_save(brain: loop.Brain) -> str | None:
@@ -859,8 +875,11 @@ def editor_save(brain: loop.Brain) -> str | None:
         return None
     # A clean tab that came to the front after Save may already have
     # contained the requested value. Check where the edit and Save ran.
-    typed = next((r for r in reversed(rec.lines) if r.verb in ("type", "el_type")), None)
-    original = _editor_field(typed.table.elements) if typed and typed.table and not typed.table.truncated else None
+    edits = [
+        _editor_field(r.table.elements) if r.table and not r.table.truncated else None
+        for r in rec.lines
+        if r.verb in ("type", "el_type")
+    ]
     # The planner's table can span both commands. Use the snapshot
     # immediately before the shortcut, even in a single turn.
     before_save = brain._table_at_mutation
@@ -872,8 +891,9 @@ def editor_save(brain: loop.Brain) -> str | None:
         or rec.decider_failed
         or not table_proof.all_ran(brain.confirmed)
         or any(not r.ok or r.asked for r in rec.lines)
-        or not original
-        or original["editor_file"] != edit[3]
+        or not edits
+        or not edits[-1]
+        or edits[-1]["editor_file"] != edit[3]
         or not saving
         or saving["editor_file"] != edit[3]
         or after.truncated
@@ -882,18 +902,24 @@ def editor_save(brain: loop.Brain) -> str | None:
         or any(r.get("layer") or r.get("dialog") for r in after.elements.values())
     ):
         return _SAVE_UNKNOWN
+    # The pre-save snapshot may already have lost an unrelated key.
+    original = next(e for e in edits if e and e["editor_file"] == edit[3])
     try:
-        # Keep duplicate keys: two different values cannot prove the edit.
-        text = field.get("value", "")
-        if not text.startswith("{"):
-            return _SAVE_UNKNOWN
-        items = json.loads(text, object_pairs_hook=lambda pairs: pairs)
-        values = [value for key, value in items if key == edit[1]]
+        before = _settings(original.get("value", ""))
+        saved = _settings(field.get("value", ""))
         wanted = json.loads(edit[2].lower())
-    except (ValueError, TypeError):
+        value = saved.get(edit[1])
+        if type(value) is not type(wanted) or value != wanted:
+            return _READBACK
+        # Compare JSON types even inside arrays (in Python True == 1).
+        before.pop(edit[1], None)
+        remaining = {k: saved[k] for k in before if k in saved}
+        if json.dumps(before, sort_keys=True, allow_nan=False) != json.dumps(
+            remaining, sort_keys=True, allow_nan=False
+        ):
+            return _OTHER_SETTINGS
+    except (ValueError, TypeError, RecursionError):
         return _SAVE_UNKNOWN
-    if len(values) != 1 or type(values[0]) is not type(wanted) or values[0] != wanted:
-        return _READBACK
     return ""
 
 

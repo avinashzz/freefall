@@ -447,6 +447,62 @@ def test_an_earlier_change_does_not_prove_a_later_press():
     assert result.status != "done", result
 
 
+_SETTINGS = '{"debug":false,"port":8000,"ui":{"tabs":["one","two"],"wrap":true}}'
+
+
+@pytest.mark.parametrize(
+    "saved",
+    [
+        '{"debug":true}',
+        '{"debug":true,"port":9000,"ui":{"tabs":["one","two"],"wrap":true}}',
+        '{"debug":true,"port":8000,"ui":{"tabs":["one","two"],"wrap":1}}',
+        '{"debug":true,"port":8000,"ui":{"tabs":["two","one"],"wrap":true}}',
+        '{"debug":true,"port":123,"port":8000,"ui":{"tabs":["one","two"],"wrap":true}}',
+        '{"debug":true,"port":8000,"ui":{"tabs":["one","two"],"wrap":false,"wrap":true}}',
+    ],
+)
+def test_json_save_preserves_other_settings(saved):
+    result, _, _ = run(
+        EDIT,
+        [SAVE],
+        [dict(editor(), value=_SETTINGS)],
+        [[dict(editor(dirty=True), value=saved)], [dict(editor(), value=saved)]],
+    )
+    assert result.status != "done", result
+
+
+def test_json_save_preserves_settings_across_reformatting():
+    saved = '{"ui":{"wrap":true, "tabs":["one", "two"]}, "debug": true, "port": 8000}'
+    result, _, asked = run(
+        EDIT,
+        [SAVE],
+        [dict(editor(), value=_SETTINGS)],
+        [[dict(editor(dirty=True), value=saved)], [dict(editor(), value=saved)]],
+        score=0.01,
+        settings=1,
+    )
+    assert result.status == "done" and "step_done" not in asked, result
+
+
+@pytest.mark.parametrize("before", ['{"debug":false,"port":', '{"debug":false,"port":1,"port":2}', "[]"])
+def test_json_save_preserves_only_provable_settings(before):
+    result, _, _ = run(EDIT, [SAVE], [dict(editor(), value=before)], [[editor(dirty=True)], [editor()]])
+    assert result.status != "done", result
+
+
+def test_json_save_preserves_settings_from_before_the_first_edit():
+    dropped = dict(editor("false", dirty=True), value='{"debug":false}')
+    saved = dict(editor(), value='{"debug":true}')
+    result, _, _ = run(
+        EDIT,
+        ['type "false"\n', SAVE],
+        [editor("false")],
+        [[dropped], [dict(saved, editor_dirty=True)], [saved]],
+        early=0,
+    )
+    assert result.status != "done", result
+
+
 def test_a_save_with_no_new_table_is_not_proof():
     result, _, _ = run(EDIT, [SAVE], [editor("false")], [[editor(dirty=True)], None])
     assert result.status != "done", result
