@@ -335,6 +335,37 @@ def editor(value="true", dirty=False, file="config.json"):
     )
 
 
+@pytest.mark.parametrize(
+    "typed_in,saved_in",
+    [
+        ("draft.json", "draft.json"),
+        ("draft.json", "config.json"),
+        ("config.json", "draft.json"),
+    ],
+)
+def test_json_save_target_must_be_the_document_that_received_the_edit(typed_in, saved_in):
+    # An already correct tab becoming active after Cmd+S is not proof.
+    result, _, _ = run(
+        EDIT,
+        [SAVE],
+        [editor("false", file=typed_in)],
+        [[editor(dirty=True, file=saved_in)], [editor()]],
+        score=0.01,
+        settings=1,
+    )
+    assert result.status != "done", result
+
+
+def test_json_save_target_does_not_accept_two_editors_during_typing():
+    result, _, _ = run(
+        EDIT,
+        [SAVE],
+        [editor("false"), dict(editor(file="draft.json"), n=2)],
+        [[editor(dirty=True)], [editor()]],
+    )
+    assert result.status != "done", result
+
+
 def test_save_is_verified_once_without_a_screenshot_or_setting_question():
     result, calls, asked = run(
         EDIT, [SAVE], [editor("false")], [[editor(dirty=True)], [editor()]], score=0.01, settings=1

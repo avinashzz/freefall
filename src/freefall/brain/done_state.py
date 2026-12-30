@@ -826,6 +826,11 @@ def json_edit(task: str) -> re.Match | None:
     return _JSON_EDIT.fullmatch(" ".join(task.split()))
 
 
+def _editor_field(elements: dict) -> dict | None:
+    fields = [r for r in elements.values() if r.get("editor_file") and not r.get("covered") and not r.get("offscreen")]
+    return fields[0] if len(fields) == 1 else None
+
+
 def editor_save(brain: loop.Brain) -> str | None:
     """Empty string for a proven edit, a reason to refuse, None to leave
     verification alone. Never infer a save from a shortcut or title alone."""
@@ -837,21 +842,29 @@ def editor_save(brain: loop.Brain) -> str | None:
         return None
     rec = table_proof.record_for(brain)
     frame = brain.ring.newest()
-    rows = rows_after_input(brain)
     if not rec.lines:
         return None
-    before = rec.lines[-1].table
-    known_editor = before and any(r.get("editor_file") for r in before.elements.values())
-    fields = [r for r in rows or [] if r.get("editor_file") and not r.get("covered")]
-    if not rows or len(fields) != 1 or frame is None or not brain._shows_last_input(frame):
+    last = rec.lines[-1]
+    after = _table_after_input(brain)
+    field = _editor_field(after.elements) if after else None
+    if not after or not field or frame is None or not brain._shows_last_input(frame):
+        known_editor = any(
+            r.get("editor_file") for table in (last.table, after) if table for r in table.elements.values()
+        )
         return _SAVE_UNKNOWN if known_editor and json_edit(task) else None
-    field = fields[0]
     if field.get("editor_dirty") is True:
         return _DIRTY
     edit = json_edit(task)
     if not edit:
         return None
-    last = rec.lines[-1]
+    # A clean tab that came to the front after Save may already have
+    # contained the requested value. Check where the edit and Save ran.
+    typed = next((r for r in reversed(rec.lines) if r.verb in ("type", "el_type")), None)
+    original = _editor_field(typed.table.elements) if typed and typed.table and not typed.table.truncated else None
+    # The planner's table can span both commands. Use the snapshot
+    # immediately before the shortcut, even in a single turn.
+    before_save = brain._table_at_mutation
+    saving = _editor_field(before_save[3]) if before_save and before_save[1:3] == (after.width, after.height) else None
     if (
         last.verb != "press"
         or set(last.keys) not in ({"cmd", "s"}, {"command", "s"})
@@ -859,10 +872,14 @@ def editor_save(brain: loop.Brain) -> str | None:
         or rec.decider_failed
         or not table_proof.all_ran(brain.confirmed)
         or any(not r.ok or r.asked for r in rec.lines)
-        or not any(r.verb in ("type", "el_type") for r in rec.lines)
+        or not original
+        or original["editor_file"] != edit[3]
+        or not saving
+        or saving["editor_file"] != edit[3]
+        or after.truncated
         or field.get("editor_dirty") is not False
         or field["editor_file"] != edit[3]
-        or any(r.get("layer") or r.get("dialog") for r in rows)
+        or any(r.get("layer") or r.get("dialog") for r in after.elements.values())
     ):
         return _SAVE_UNKNOWN
     try:
