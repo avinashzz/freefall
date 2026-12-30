@@ -240,6 +240,73 @@ def test_a_written_done_also_requires_navigation():
     assert result.status != "done", result
 
 
+@pytest.mark.parametrize(
+    "requested,landed,ok",
+    [
+        ("https://docs.example.org/team/guide", "https://docs.example.org/guide/team", False),
+        ("https://docs.example.org/team/guide", "https://old.docs.example.org/team/guide", False),
+        ("https://docs.example.org/team/guide", "http://docs.example.org/team/guide", False),
+        ("https://docs.example.org/team/guide", "https://docs.example.org:99999/team/guide", False),
+        ("https://docs.example.org/team/guide", "https://docs.example.org/team/guide/archive", False),
+        ("https://docs.example.org/team/guide", "https://docs.example.org/team/Guide", False),
+        ("https://docs.example.org/team/guide", "https://docs.example.org/team%2Fguide", False),
+        ("https://docs.example.org/team/guide", "https://docs.example.org/help", False),
+        ("https://docs.example.org/team/guide", "https://DOCS.example.org:443/team/guide/", True),
+        ("https://docs.example.org/Release%20Notes", "https://docs.example.org/Release%20Notes", True),
+        ("https://docs.example.org/Guide", "https://docs.example.org/%47uide", True),
+        ("http://127.0.0.1:8080/help", "http://127.0.0.1:8080/help", True),
+        ("http://127.0.0.1:8080/help", "http://127.0.0.1:9000/help", False),
+        ("https://docs.example.org/team/guide", "https://docs.example.org/team/guide#examples", True),
+    ],
+)
+def test_explicit_address_needs_the_actual_destination(requested, landed, ok):
+    result, _, _ = run(
+        "Open " + requested,
+        ['press #2\ndone "Opened the page."\n'],
+        [bar("https://docs.example.org/"), LINK],
+        [[bar(landed, "Documentation")]],
+        app="Safari",
+    )
+    assert (result.status == "done") is ok, result
+
+
+def test_explicit_address_is_not_proved_by_a_matching_title():
+    result, _, _ = run(
+        "Open https://docs.example.org/team/guide",
+        ['press #2\ndone "Opened."\n'],
+        [bar("https://docs.example.org/"), LINK],
+        [[bar("https://docs.example.org/other", "docs.example.org/team/guide")]],
+        app="Safari",
+    )
+    assert result.status != "done", result
+
+
+def test_explicit_address_port_change_is_navigation_but_title_change_is_not():
+    home = "http://localhost:8080/help"
+    other = "http://localhost:9000/help"
+    for url, title, ok in [(other, "Help", True), (home, other, False)]:
+        result, _, _ = run(
+            "Open " + other,
+            ['press #2\ndone "Opened."\n'],
+            [bar(home, "Help"), LINK],
+            [[bar(url, title)]],
+            app="Safari",
+        )
+        assert (result.status == "done") is ok, result
+
+
+def test_explicit_address_checks_the_early_completion_path():
+    target = "https://docs.example.org/team/guide"
+    result, calls, _ = run(
+        "Open " + target,
+        ["press #2\n", 'press #2\ndone "Opened."\n'],
+        [bar("https://docs.example.org/"), LINK],
+        [[bar("https://docs.example.org/guide/team"), LINK], [bar(target)]],
+        app="Safari",
+    )
+    assert len(calls) == 2 and result.status == "done", result
+
+
 def test_existing_browser_fields_and_named_page_tasks():
     assert done_state.open_target("Open the API reference page") == "api reference"
     assert done_state.open_target("open the help link on this page") == "help"

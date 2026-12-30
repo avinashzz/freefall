@@ -590,6 +590,7 @@ def page_url(rows: list[dict]) -> str | None:
 # Opening a named web destination needs a change to the browser itself.
 # A README link or inline preview on a repository root is not the file.
 _OPEN_WEB = re.compile(r"\bopen\s+(?:(?:the|a|an)\s+)?(.+)", re.I)
+_WEB_ADDRESS = re.compile(r"https?://([^?#\s]+)", re.I)
 _OPEN_KIND = re.compile(r"\b(?:file|page|link|article|website|url)\b", re.I)
 _NAV_UNREAD = "the active browser URL or page title could not be compared after the action"
 _NAV_SAME = "the active browser URL and page title did not change after the action"
@@ -602,7 +603,7 @@ def open_target(task: str) -> str | None:
     m = _OPEN_WEB.search(task)
     if not m:
         return None
-    if url := re.match(r"https?://([^?#\s]+)", m[1], re.I):
+    if url := _WEB_ADDRESS.match(m[1]):
         return url[1].casefold().rstrip("./")
     phrase = re.split(r"\s+(?:and|then|on|from|in|of|using)\s+|[,;]", m[1], maxsplit=1, flags=re.I)[0]
     if kind := _OPEN_KIND.search(phrase):
@@ -614,10 +615,9 @@ def open_target(task: str) -> str | None:
     return phrase.strip(" \"'`“”‘’.!?").casefold() or ""
 
 
-def active_page(rows: list[dict]) -> tuple[str, str]:
+def _page_fields(rows: list[dict]) -> tuple[str, str]:
     """Only the focused browser window, or a single unambiguous address
     and web area on older clients. Never a link, background tab or query."""
-    from urllib.parse import unquote, urlsplit
     from ..safety.gate import browser_address_bar
 
     visible = [r for r in rows if not r.get("covered") and not r.get("offscreen")]
@@ -631,15 +631,40 @@ def active_page(rows: list[dict]) -> tuple[str, str]:
         titles = [r.get("title") or r.get("label") for r in visible if r.get("role") in ("AXWebArea", "webarea")]
         url = addresses[0] if len(addresses) == 1 else ""
         title = titles[0] if len(titles) == 1 else ""
+    return url if isinstance(url, str) else "", _flat(str(title or ""))
+
+
+def _document_address(url: str) -> tuple[str, str, int, tuple[bytes, ...]] | None:
+    """Compare the origin and ordered path. A slash inside an escaped
+    segment is data. The client can omit the query and fragment."""
+    from urllib.parse import unquote_to_bytes, urlsplit
+
+    if not url or any(c.isspace() for c in url):
+        return None
+    try:
+        page = urlsplit(url if "://" in url else "https://" + url)
+        if page.scheme not in ("http", "https") or not page.hostname or page.username is not None:
+            return None
+        port = page.port if page.port is not None else (443 if page.scheme == "https" else 80)
+        path = tuple(unquote_to_bytes(s) for s in page.path.removesuffix("/").split("/"))
+        return page.scheme, page.hostname, port, path
+    except ValueError:
+        return None
+
+
+def active_page(rows: list[dict]) -> tuple[str, str]:
+    from urllib.parse import unquote, urlsplit
+
+    url, title = _page_fields(rows)
     address = ""
-    if isinstance(url, str) and url and " " not in url:
+    if url and " " not in url:
         try:
             page = urlsplit(url if "://" in url else "https://" + url)
             if page.scheme in ("https", "http") and page.hostname and not page.username:
                 address = page.hostname + unquote(page.path).rstrip("/")
         except ValueError:
             pass
-    return address, _flat(str(title or ""))
+    return address, title
 
 
 def navigation_reason(brain: loop.Brain) -> str | None:
@@ -662,7 +687,8 @@ def navigation_reason(brain: loop.Brain) -> str | None:
     # A browser name alone gives no starting page to compare. Once we
     # have a baseline, a missing read after the action still blocks done.
     before = (action or lines[-1]).table
-    old = active_page(list(before.elements.values())) if before else ("", "")
+    previous = list(before.elements.values()) if before else []
+    old = active_page(previous)
     if not any(old):
         return None
     if action is None:
@@ -676,6 +702,16 @@ def navigation_reason(brain: loop.Brain) -> str | None:
     rows = rows_after_input(brain)
     if rows is None or frame is None or not brain._shows_last_input(frame):
         return _NAV_UNREAD
+    opened = _OPEN_WEB.search(brain.task or "")
+    if opened and (url := _WEB_ADDRESS.match(opened[1])):
+        wanted = _document_address(url[0].rstrip("."))
+        start = _document_address(_page_fields(previous)[0])
+        end = _document_address(_page_fields(rows)[0])
+        if not wanted or not start or not end:
+            return _NAV_UNREAD
+        if start == end:
+            return _NAV_SAME
+        return None if end == wanted else _NAV_WRONG
     new = active_page(rows)
     pairs = [(a, b) for a, b in zip(old, new) if a and b]
     if not pairs:
